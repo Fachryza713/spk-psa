@@ -1,0 +1,234 @@
+# AGENT.md — Panduan untuk coding agent
+
+Kamu membangun **SPK PSA**, prototype web Sistem Pendukung Keputusan Perawatan Saluran Akar Gigi berbasis pohon keputusan (forward chaining). Ini tugas kuliah SPKK, bukan produk klinis.
+
+Baca dulu sebelum menulis kode:
+
+1. `docs/PRD.md` — gambaran produk, tujuan, kriteria penerimaan.
+2. `docs/SRS.md` — daftar kebutuhan ber-ID (FR-xx, NFR-xx) dan basis pengetahuan (Lampiran A).
+3. `docs/FSD.md` — perilaku detail tiap layar: field, validasi, aturan bisnis (BR-xx), algoritma, kamus data, data seed, katalog pesan (MSG-xx).
+4. `docs/USER-WORKFLOW.md` — alur tiap peran, use case, diagram status.
+5. `docs/UI-UX-DESIGN-SYSTEM.md` — token, komponen, pola, wireframe. `docs/DESIGN.md` adalah ringkasannya.
+6. `docs/figma-map.md` — peta frame Figma ke layar, dan perbandingan variabel Figma dengan token.
+
+Urutan otoritas jika ada konflik: **FSD** untuk perilaku dan model data (FSD §10 menggantikan PRD §9), **Figma lalu UI-UX-DESIGN-SYSTEM** untuk tampilan (aturan lengkap di §8), **SRS** untuk cakupan. Kalau semuanya tidak menjawab, pilih opsi paling sederhana dan catat di bagian **Keputusan** di bawah. Teks pesan ke pengguna diambil persis dari katalog FSD §11.
+
+---
+
+## 1. Stack
+
+| Bagian | Pilihan |
+|---|---|
+| Build | Vite |
+| UI | React 18 + TypeScript (strict) |
+| Styling | Tailwind CSS v3, token dari DESIGN.md dipetakan ke `tailwind.config.ts` sebagai CSS variables |
+| Routing | React Router v6 |
+| Backend | Supabase: Auth (login), Postgres dengan Row Level Security (data), Edge Functions (logika admin) |
+| Data server | Supabase JS v2 (`@supabase/supabase-js`) + TanStack Query v5 (`@tanstack/react-query`) |
+| State UI | Zustand, hanya untuk state UI kecil. Data server tidak disimpan di Zustand |
+| Form | React Hook Form + Zod |
+| Ikon | `lucide-react` |
+| Diagram pohon | `@xyflow/react` (React Flow) dengan posisi node manual |
+| Tanggal | `date-fns` dengan locale `id` |
+| Test | Vitest + React Testing Library |
+| Lint/format | ESLint + Prettier |
+
+Mesin inferensi tetap fungsi TypeScript murni di frontend (`src/engine`, lihat §4–5). Semua perilaku, validasi, aturan bisnis, dan pesan di FSD tetap berlaku; yang berubah hanya tempat data disimpan.
+
+## 2. Perintah
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build
+npm run test       # vitest run
+npm run lint
+```
+
+## 3. Struktur folder
+
+```
+src/
+  main.tsx
+  App.tsx                     # router + layout
+  routes/                     # satu file per halaman (lihat PRD §10)
+    Login.tsx
+    admin/Users.tsx
+    resepsionis/Pasien.tsx
+    resepsionis/PasienBaru.tsx
+    dokter/Dashboard.tsx
+    dokter/Perawatan.tsx
+    dokter/RekamMedis.tsx
+    dokter/Hasil.tsx
+    PohonKeputusan.tsx
+    Tentang.tsx
+    Forbidden.tsx
+  knowledge/
+    psa-tree.ts               # basis pengetahuan: node P, tindakan T, aturan R (SATU-SATUNYA sumber)
+    perawatan-map.ts          # mapping node → perawatan ke-1..8 (asumsi A2)
+    tree-layout.ts            # posisi node untuk diagram
+  engine/
+    inference.ts              # mesin forward chaining, fungsi murni
+    inference.test.ts
+  store/
+    auth.ts
+    users.ts
+    pasien.ts
+    kasus.ts                  # KasusPSA + RiwayatEntry
+    seed.ts
+  components/
+    ui/                       # Button, Badge, Chip, Card, Dialog, Sheet, Input, Select, RadioCard, Segmented, Toast, Table, EmptyState
+    layout/                   # AppShell, Sidebar, Topbar, RequireRole
+    perawatan/                # Stepper, KartuPemeriksaan, KartuRekomendasi, KartuJadwalKontrol, HeaderPasien
+    rekam-medis/              # Timeline, TimelineEntry
+  lib/
+    id.ts                     # generator id dan no. RM
+    format.ts                 # format tanggal, umur
+  types.ts                    # tipe dari PRD §9
+  index.css                   # CSS variables token
+```
+
+## 4. Aturan paling penting: basis pengetahuan terpisah dari UI
+
+Alur klinis **tidak boleh** di-hardcode di komponen. Tidak boleh ada `if (node === 'P03' && hasil === 'positif')` di file `.tsx`.
+
+Semua pengetahuan ada di `src/knowledge/psa-tree.ts`. Mesin di `src/engine/inference.ts` membaca file itu. Komponen hanya merender node yang dikembalikan mesin.
+
+Bentuk yang diharapkan:
+
+```ts
+// src/knowledge/psa-tree.ts
+export const NODES: Record<NodeId, NodeDef> = {
+  P03: {
+    id: 'P03',
+    nama: 'Cek saraf dengan cairan CE',
+    petunjuk: 'Semprotkan cairan CE (chlor ethyl) pada kapas, tempelkan ke gigi, tanyakan apakah terasa sakit.',
+    fields: [
+      { key: 'hasil', label: 'Hasil tes CE', options: [
+        { value: 'negatif', label: 'Negatif', hint: 'Tidak terasa sakit' },
+        { value: 'positif', label: 'Positif', hint: 'Terasa sakit' },
+      ]},
+    ],
+  },
+  P04: {
+    id: 'P04',
+    nama: 'Cek saraf dengan perkusi, palpasi, mobilitas',
+    petunjuk: '…',
+    fields: [
+      { key: 'perkusi',   label: 'Perkusi',   options: NEG_POS },
+      { key: 'palpasi',   label: 'Palpasi',   options: NEG_POS },
+      { key: 'mobilitas', label: 'Mobilitas', options: NEG_POS },
+    ],
+  },
+  // …
+};
+
+export const TINDAKAN: Record<TindakanId, TindakanDef> = {
+  T03: { id: 'T03', nama: 'Matikan saraf', penjelasan: 'Saraf masih vital. Lakukan devitalisasi, lalu cek ulang saraf.' },
+  // …
+};
+
+export const RULES: Rule[] = [
+  { id: 'R05', node: 'P03', when: { eq: { hasil: 'negatif' } }, next: 'P04' },
+  { id: 'R06', node: 'P03', when: { eq: { hasil: 'positif' } }, tindakan: 'T03', next: 'P03' },
+  { id: 'R07', node: 'P04', when: { eq: { perkusi: 'negatif', palpasi: 'negatif', mobilitas: 'negatif' } }, next: 'P05' },
+  { id: 'R08', node: 'P04', when: { any: { perkusi: 'positif', palpasi: 'positif', mobilitas: 'positif' } }, tindakan: 'T03', next: 'P03' },
+  { id: 'R09', node: 'P05', when: { eq: { status: 'selesai' } }, next: 'P06', effect: { jadwalKontrol: '7d' } },
+  // … R01–R14 persis seperti SRS Lampiran A.3, tipe sesuai FSD §8.1
+];
+```
+
+Teks `petunjuk` dan `penjelasan` adalah ringkasan umum. Tandai dengan komentar `// TODO: cek dengan TA` supaya kelompok bisa menyesuaikan dengan isi TA asli.
+
+## 5. Mesin inferensi
+
+`src/engine/inference.ts` berisi fungsi murni, tanpa akses store, tanpa React:
+
+```ts
+export function evaluate(node: NodeId, input: Record<string, string>): EvalResult
+// EvalResult = { rule: Rule; tindakan?: TindakanDef; next: NodeId | 'SELESAI';
+//                status?: 'berhasil' | 'gagal'; jadwalKontrol?: '7d' | '6m'; siklusBaru?: true }
+// Algoritma lengkap: FSD §8.2. Efek ke store: FSD §7.6.
+
+export function validateInput(node: NodeId, input: Record<string, string>): string[] // daftar field yang belum diisi
+export function startNode(): NodeId // 'P01'
+```
+
+Aturan:
+
+- Tepat satu aturan harus cocok untuk setiap input lengkap. Jika nol atau lebih dari satu, lempar error (bug di basis pengetahuan).
+- Efek samping (simpan riwayat, ubah status pasien, tambah siklus, tambah kunjungan) dilakukan di `store/kasus.ts`, bukan di engine.
+- `inference.test.ts` wajib menguji R01–R14 satu per satu, ditambah:
+  - setiap node punya minimal satu aturan per kombinasi input yang valid,
+  - tidak ada kombinasi input yang memicu dua aturan,
+  - semua `next` dan `tindakan` merujuk ke ID yang ada.
+
+## 6. Store dan persistence
+
+Data di Supabase, lihat `supabase/migrations`.
+
+## 7. Auth dan route guard
+
+- `RequireRole` membungkus route per peran. Belum login → `/login`. Peran salah → `/403`.
+- Sesi disimpan di store auth (ikut persist). Tidak perlu token.
+- Dokter hanya boleh membuka pasien yang `dokterId`-nya sama dengan id dokter yang login. Pasien lain → `/403`.
+
+## 8. UI
+
+- Ikuti token dan komponen di DESIGN.md. Definisikan token di `index.css` sebagai CSS variables, lalu petakan di `tailwind.config.ts` (`colors.primary = 'var(--primary)'`, dst).
+- Buat komponen dasar di `components/ui` sendiri (boleh terinspirasi shadcn/ui). Jangan install library komponen besar (MUI, Ant, Chakra).
+- Semua teks UI dalam Bahasa Indonesia. Istilah ikut DESIGN.md §6.
+- Jangan pakai `alert()`, `confirm()`, atau `prompt()` browser. Pakai Dialog dan Toast.
+- Disclaimer akademik tampil di footer semua halaman setelah login.
+
+### Prioritas desain: Figma dan dokumen
+
+File Figma: `SPK PSA — Desain Antarmuka (Web & Mobile)`, salinan yang bisa dibaca Figma MCP (fileKey `s2zTfXzqQLVN59hVgVj1KG`). Peta frame ke layar ada di `docs/figma-map.md`.
+
+- **Layout, susunan, dan gaya visual layar:** ikuti Figma.
+- **Perilaku, validasi, dan teks pesan:** ikuti FSD. Teks pesan diambil persis dari FSD §11.
+- **Token:** pakai nilai variabel Figma, KECUALI jika pasangan teks/latar menjadi di bawah kontras 4.5:1 (atau border kontrol di bawah 3:1). Untuk kasus itu, pakai varian `-strong` (UI-UX-DESIGN-SYSTEM §B2.4) dan catat di `docs/figma-map.md`.
+- **Elemen yang ada di FSD tapi tidak ada di Figma:** buat mengikuti komponen Figma yang paling mirip, lalu catat di `docs/figma-map.md`.
+
+## 9. Urutan pengerjaan
+
+Kerjakan berurutan. Jangan lanjut ke milestone berikutnya sebelum milestone sekarang jalan dan test-nya hijau.
+
+1. **Fondasi** — scaffold Vite, Tailwind + token, font, komponen `ui` dasar, AppShell + Sidebar, routing kosong semua halaman.
+2. **Basis pengetahuan + engine** — `psa-tree.ts`, `inference.ts`, test R01–R14 lulus.
+3. **Store + seed** — types, store, seed via engine, reset data demo.
+4. **Login + guard** — halaman login dengan akun demo yang bisa diklik, `RequireRole`, halaman 403.
+5. **Admin** — manajemen user (tambah, hapus, validasi).
+6. **Resepsionis** — daftar pasien, form pasien baru, pindah dokter.
+7. **Dokter dashboard** — empat tab, ringkasan angka.
+8. **Halaman perawatan** — stepper, kartu pemeriksaan, kartu rekomendasi, multikunjungan, jadwal kontrol, tombol demo isi kontrol.
+9. **Rekam medis + hasil akhir.**
+10. **Pohon keputusan** — diagram + highlight jalur pasien + tabel aturan.
+11. **Tentang + polishing** — empty states, fokus keyboard, cek semua kriteria penerimaan PRD §12.
+
+## 10. Definition of done
+
+Sebuah fitur dianggap selesai jika:
+
+- Sesuai kriteria penerimaan terkait di PRD §12.
+- `npm run build`, `npm run lint`, dan `npm run test` lulus tanpa error.
+- Tidak ada `any` baru tanpa komentar alasan.
+- Tidak ada logika alur klinis di file `.tsx`.
+- Layar diperiksa di lebar 1280 px dan 1024 px.
+
+## 11. Yang tidak boleh dilakukan
+
+- Menambah fitur di luar PRD (misal notifikasi otomatis, AI, analisis rontgen). Sistem ini sengaja **solicited advice**.
+- Membuat rekomendasi tanpa menampilkan aturan yang terpicu.
+- Mengizinkan dokter melompati tahap atau mengedit riwayat.
+- Menyebut aplikasi ini aman untuk pemakaian klinis di teks mana pun.
+
+## 12. Keputusan
+
+Catat di sini keputusan yang diambil saat implementasi, satu baris per keputusan, format `YYYY-MM-DD — keputusan — alasan`.
+
+- 2026-12-06 — Setelah T03 dari P04, kembali ke P03 — mengikuti teks "lalu cek saraf lagi" (asumsi A1 di PRD).
+- 2026-12-06 — Rekam medis perawatan 1–8 memecah P05 jadi dua sub-langkah — asumsi A2 di PRD, mapping di `perawatan-map.ts`.
+- 2026-12-07 — Backend memakai Supabase (Auth, Postgres, Edge Functions) menggantikan localStorage — permintaan pemilik proyek
+- 2026-12-07 — Dokumen spesifikasi dipindah ke `docs/`; peta Figma memakai salinan file `s2zTfXzqQLVN59hVgVj1KG` — file asli hanya bisa dibagikan *can view* (draft paket Starter), sehingga tidak bisa dibaca Figma MCP.
+- 2026-12-07 — React Router tetap v6 sesuai stack, walau `npm audit` melaporkan advisory open redirect dan ReDoS yang baru diperbaiki di v7 — parameter `?redirect=` wajib divalidasi (hanya path internal yang diawali satu `/`) di prompt 05.

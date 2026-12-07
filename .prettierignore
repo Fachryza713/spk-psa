@@ -1,0 +1,11 @@
+node_modules
+dist
+coverage
+package-lock.json
+supabase/.temp
+supabase/config.jsonc
+src/types/database.ts
+# Dokumen spesifikasi tidak diformat otomatis supaya tabel dan teks tetap persis.
+docs
+prompts
+AGENT.md

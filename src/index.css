@@ -1,0 +1,5 @@
+/* Token (CSS variables), font, print, dan reduced-motion ditambahkan di prompt 01
+   (docs/UI-UX-DESIGN-SYSTEM.md §B9.1, disesuaikan dengan docs/figma-map.md). */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

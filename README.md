@@ -1,0 +1,92 @@
+# SPK PSA
+
+Prototype web Sistem Pendukung Keputusan Perawatan Saluran Akar Gigi berbasis pohon keputusan (forward chaining). Tugas kuliah Sistem Pendukung Keputusan Klinis (SPKK).
+
+> Prototype untuk keperluan akademik. Bukan alat bantu klinis yang tervalidasi.
+
+Stack: Vite, React 18, TypeScript (strict), Tailwind CSS v3, React Router v6, Supabase (Auth, Postgres, Edge Functions), TanStack Query v5, Zustand, React Hook Form + Zod.
+
+## Kebutuhan
+
+- Node.js 22.12 atau lebih baru.
+- Project Supabase (gratis di https://supabase.com).
+
+## Instalasi
+
+```bash
+npm install
+```
+
+## Isi `.env.local`
+
+1. Salin `.env.example` menjadi `.env.local`.
+2. Buka Supabase Dashboard → Project Settings → API Keys, lalu isi:
+   - `VITE_SUPABASE_URL`: URL project.
+   - `VITE_SUPABASE_ANON_KEY`: publishable key (`sb_publishable_...`) atau legacy anon key.
+   - `SUPABASE_SERVICE_ROLE_KEY`: hanya untuk skrip Node di `scripts/`. Jangan diberi awalan `VITE_` dan jangan dipakai di `src/`. ESLint menolak pemakaiannya di `src/`.
+3. Hubungkan Supabase CLI ke project (dibutuhkan `npm run db:types`):
+
+```bash
+npx supabase login
+npx supabase link --project-ref <project-ref>
+```
+
+`.env`, `.env.local`, dan `supabase/.temp` tidak di-commit.
+
+## Menjalankan
+
+```bash
+npm run dev
+```
+
+Buka http://localhost:5173. Halaman sementara menampilkan "SPK PSA — setup OK" dan mencatat hasil `supabase.auth.getSession()` di console browser.
+
+| Script                                | Fungsi                                                             |
+| ------------------------------------- | ------------------------------------------------------------------ |
+| `npm run dev`                         | Server pengembangan                                                |
+| `npm run build`                       | Typecheck lalu build produksi ke `dist/`                           |
+| `npm run preview`                     | Menjalankan hasil build                                            |
+| `npm run test` / `npm run test:watch` | Vitest                                                             |
+| `npm run lint`                        | ESLint                                                             |
+| `npm run format`                      | Prettier                                                           |
+| `npm run typecheck`                   | `tsc -b`                                                           |
+| `npm run db:types`                    | Membuat `src/types/database.ts` dari project Supabase yang di-link |
+| `npm run seed`                        | Mengisi data demo (dibuat di prompt 04)                            |
+
+## Dokumen
+
+| File                                            | Isi                                                         |
+| ----------------------------------------------- | ----------------------------------------------------------- |
+| `AGENT.md`                                      | Aturan kerja coding agent                                   |
+| `docs/PRD.md`                                   | Tujuan produk dan kriteria penerimaan                       |
+| `docs/SRS.md`                                   | Kebutuhan ber-ID dan basis pengetahuan                      |
+| `docs/FSD.md`                                   | Perilaku tiap layar, validasi, aturan bisnis, katalog pesan |
+| `docs/USER-WORKFLOW.md`                         | Alur per peran dan use case                                 |
+| `docs/UI-UX-DESIGN-SYSTEM.md`, `docs/DESIGN.md` | Token, komponen, wireframe                                  |
+| `docs/figma-map.md`                             | Peta frame Figma ke layar dan perbandingan token            |
+
+Desain Figma: [SPK PSA — Desain Antarmuka (Web & Mobile)](https://www.figma.com/design/s2zTfXzqQLVN59hVgVj1KG/SPK-PSA-%E2%80%94-Desain-Antarmuka--Web---Mobile---Copy---Copy-).
+
+## Urutan pembangunan
+
+Aplikasi dibangun satu fitur per prompt (folder `prompts/`, cara pakai di `prompts/README.md`). Setiap prompt diakhiri commit, jadi setiap commit adalah titik aman untuk rollback.
+
+| No  | Fitur                                        |
+| --- | -------------------------------------------- |
+| 00  | Setup proyek, aturan kerja, peta Figma       |
+| 01  | Design system, komponen UI dasar, layout     |
+| 02  | Database Supabase: skema, RLS, RPC, tipe     |
+| 03  | Basis pengetahuan dan mesin inferensi        |
+| 04  | Seed data demo                               |
+| 05  | Login, guard peran, 403                      |
+| 06  | Admin: manajemen user                        |
+| 07  | Resepsionis: data pasien                     |
+| 08  | Dokter: dashboard                            |
+| 09  | Perawatan: pemeriksaan dan rekomendasi       |
+| 10  | Perawatan: multikunjungan dan jadwal kontrol |
+| 11  | Rekam medis                                  |
+| 12  | Hasil akhir dan siklus baru                  |
+| 13  | Pohon keputusan                              |
+| 14  | Halaman Tentang dan QA                       |
+| 15  | (Opsional) Tampilan mobile                   |
+| 16  | (Opsional) Deploy                            |

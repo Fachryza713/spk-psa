@@ -1,0 +1,22 @@
+# Dependensi
+node_modules
+
+# Hasil build dan test
+dist
+dist-ssr
+coverage
+*.tsbuildinfo
+
+# Environment (berisi kunci). Hanya .env.example yang di-commit.
+.env
+.env.local
+.env.*.local
+
+# Supabase CLI
+supabase/.temp
+supabase/.branches
+
+# Log dan file sistem
+*.log
+.DS_Store
+Thumbs.db
