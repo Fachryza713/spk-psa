@@ -165,7 +165,8 @@ export function startNode(): NodeId // 'P01'
 Aturan:
 
 - Tepat satu aturan harus cocok untuk setiap input lengkap. Jika nol atau lebih dari satu, lempar error (bug di basis pengetahuan).
-- Efek samping (simpan riwayat, ubah status pasien, tambah siklus, tambah kunjungan) dilakukan di `store/kasus.ts`, bukan di engine.
+- Engine hanya menghitung: `applyEffects()` menghasilkan patch kasus dan `buildEntry()` menghasilkan entri riwayat. Penyimpanan (riwayat, status, siklus, kunjungan) dilakukan lewat `src/lib/db/kasus.ts` (RPC `simpan_langkah`), bukan di engine.
+- ESLint menolak import React, Supabase, UI, dan store di `src/knowledge` dan `src/engine`.
 - `inference.test.ts` wajib menguji R01–R14 satu per satu, ditambah:
   - setiap node punya minimal satu aturan per kombinasi input yang valid,
   - tidak ada kombinasi input yang memicu dua aturan,
@@ -261,3 +262,8 @@ Catat di sini keputusan yang diambil saat implementasi, satu baris per keputusan
 - 2026-12-10 — Check constraint tambahan: `telepon` mengikuti V-08, status aktif ⇔ `selesai` kosong ⇔ `current_node` ≠ SELESAI, `tindakan_dikonfirmasi` null ⇔ tidak ada tindakan — aturan FSD dijaga juga di database.
 - 2026-12-10 — Error buatan sendiri di RPC dan trigger memakai `hint = 'spk_psa'`; `errors.ts` menampilkan pesannya apa adanya, error lain dipetakan per kode — pesan teknis berbahasa Inggris tidak sampai ke pengguna.
 - 2026-12-10 — Peringatan advisor 0029 (fungsi SECURITY DEFINER bisa dipanggil user login) untuk RPC dan `auth_role()` disengaja — RPC adalah API tulis; masing-masing mengecek peran dan kepemilikan. Helper internal ada di schema `private` yang tidak diekspos.
+- 2026-12-10 — `TINDAKAN[t].nama` memakai bagian tindakannya saja (kolom MAKA PRD §7.2, contoh "Matikan saraf"); langkah lanjutan SRS A.2 ("lalu cek saraf lagi") ada di `penjelasan` — nama dipakai di chip dan tombol, seperti contoh di §4.
+- 2026-12-10 — `describeRule()` untuk aturan tanpa tindakan menulis "MAKA lanjut ke {next}", dan untuk P05 menyebut field-nya ("JIKA P05 status = Selesai") — format FSD hanya memberi contoh aturan bertindakan dan node satu field.
+- 2026-12-10 — BR-08 tidak mengubah input dokter: `applyEffects()` mengisi `jalur = multi` di patch, `buildEntry()` menyimpan salinan input dengan `jalur = multi`, dan UI memakai `jalurDipaksaMulti()` untuk MSG-32. Karena itu `EvalResult` ikut membawa `input`.
+- 2026-12-10 — `applyEffects()` mengembalikan `PatchKasus` dari `src/types.ts` (nama di prompt 03: `KasusPatch`) — tipe yang sama dipakai `simpanLangkah()`. Tanggal jadwal kontrol dihitung dengan zona waktu perangkat.
+- 2026-12-10 — `evaluate()` menerima parameter ketiga `rules` (default `RULES`) — hanya untuk menguji `KnowledgeBaseError` dengan basis pengetahuan rusak.

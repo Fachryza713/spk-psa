@@ -59,4 +59,36 @@ export default defineConfig([
       ],
     },
   },
+  {
+    // Basis pengetahuan dan mesin inferensi harus murni (AGENT.md §4–5): tanpa React dan Supabase.
+    files: ['src/knowledge/**/*.ts', 'src/engine/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/scripts/**'],
+              message: 'Kode di src/ tidak boleh meng-import skrip Node dari scripts/.',
+            },
+            {
+              group: [
+                'react',
+                'react-*',
+                '@supabase/*',
+                '@tanstack/*',
+                '@/lib/supabase',
+                '@/lib/db/*',
+                '@/components/*',
+                '@/routes/*',
+                '@/store/*',
+              ],
+              message:
+                'src/knowledge dan src/engine harus murni: jangan import React, Supabase, UI, atau store.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 ]);
