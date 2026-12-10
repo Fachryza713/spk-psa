@@ -1,5 +1,116 @@
-/* Token (CSS variables), font, print, dan reduced-motion ditambahkan di prompt 01
-   (docs/UI-UX-DESIGN-SYSTEM.md §B9.1, disesuaikan dengan docs/figma-map.md). */
+/* Token SPK PSA (docs/UI-UX-DESIGN-SYSTEM.md §B9.1), disesuaikan dengan variabel Figma
+   (docs/figma-map.md). Komponen hanya memakai kelas Tailwind dari token semantic di bawah,
+   tidak pernah primitive atau hex langsung (§B1).
+   Font dimuat lewat <link> di index.html (Plus Jakarta Sans 400–700, JetBrains Mono 700). */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  /* primitive (§B2.1) */
+  --neutral-0: #ffffff;
+  --neutral-25: #f6f8f8;
+  --neutral-50: #eef3f2;
+  --neutral-100: #d9e2e0;
+  --neutral-400: #869592;
+  --neutral-500: #647471;
+  --neutral-600: #5a6b68;
+  --neutral-900: #13201e;
+  --teal-50: #e3f2f0;
+  --teal-600: #0e7c74;
+  --teal-700: #0a635d;
+  --amber-50: #fdf1e2;
+  --amber-600: #b45f06;
+  --amber-700: #8f4a04;
+  --green-50: #e4f4e9;
+  --green-700: #1f7a3f;
+  --red-50: #fdecea;
+  --red-700: #b42318;
+  --blue-50: #e7eff9;
+  --blue-700: #2563a8;
+
+  /* semantic (§B2.2, nama sama dengan variabel Figma color/*) */
+  --bg: var(--neutral-25);
+  --surface: var(--neutral-0);
+  --surface-muted: var(--neutral-50);
+  --border: var(--neutral-100);
+  --border-strong: var(--neutral-400);
+  --ink: var(--neutral-900);
+  --ink-muted: var(--neutral-600);
+  --ink-subtle: var(--neutral-500);
+  --primary: var(--teal-600);
+  --primary-strong: var(--teal-700);
+  --primary-soft: var(--teal-50);
+  /* Figma color/on-primary: teks/ikon di atas --primary, --action, --danger. */
+  --on-primary: var(--neutral-0);
+  --action: var(--amber-600);
+  --action-strong: var(--amber-700);
+  --action-soft: var(--amber-50);
+  --success: var(--green-700);
+  --success-soft: var(--green-50);
+  --danger: var(--red-700);
+  /* Hover tombol danger: "gelap 8%" (§B10.1). */
+  --danger-strong: color-mix(in srgb, var(--red-700) 92%, black);
+  --danger-soft: var(--red-50);
+  --info: var(--blue-700);
+  --info-soft: var(--blue-50);
+  /* Latar gelap dialog/sheet (§B10.11): neutral-900 dengan opacity 40%. */
+  --overlay: rgb(19 32 30 / 0.4);
+
+  /* radius, bayangan, fokus (§B5) */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --shadow-card: 0 1px 2px rgb(19 32 30 / 0.06), 0 1px 1px rgb(19 32 30 / 0.04);
+  --shadow-overlay: 0 12px 32px rgb(19 32 30 / 0.18);
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary);
+
+  /* motion (§B6) */
+  --duration-fast: 120ms;
+  --duration-base: 150ms;
+  --duration-slow: 240ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 24px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Cadangan untuk elemen interaktif yang belum punya gaya fokus sendiri. */
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: var(--surface);
+  }
+}

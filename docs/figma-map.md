@@ -256,8 +256,8 @@ Komponen yang **tidak** ada sebagai komponen library di Figma, tetapi muncul di 
 | KartuRekomendasi | `10:1745` T03 (R06), `18:7558` T04 |
 | KartuJadwalKontrol | `10:1974` |
 | Timeline | `16:1999` |
-| Tooltip | tidak ada. Ikuti Toast Info `3:146` (warna dan radius), ukuran teks `Caption` |
-| Spinner / skeleton loading (data Supabase) | tidak ada. Pakai `color/surface-muted` dengan bentuk kartu/baris tabel |
+| Tooltip | tidak ada. Ikuti Toast Info `3:146` (warna dan radius), ukuran teks `Caption`. Hasil prompt 01: `surface`, border `border`, radius `md`, `shadow-overlay`, teks `Caption` `ink` |
+| Spinner / skeleton loading (data Supabase) | tidak ada. Pakai `color/surface-muted` dengan bentuk kartu/baris tabel. Prompt 01 membuat `Spinner` kecil (ikon `loader-circle` 16/20 px, `ink-muted`, `role="status"`); skeleton dibuat di prompt fitur jika perlu |
 
 ## Variabel Figma vs token dokumen
 
@@ -330,6 +330,7 @@ Sesuai aturan prioritas di `AGENT.md` §8 (pakai nilai Figma, kecuali kontras tu
 
 1. **`Code` → 700.** Font kode memakai JetBrains Mono 700. URL Google Fonts di §B9.1 hanya memuat `wght@600`, jadi ganti menjadi `wght@700`. Kontras tidak terpengaruh.
 2. **`Table Header` → 12/16, 600, huruf besar.** Letter-spacing `2` dari `get_variable_defs` belum jelas satuannya (px atau %). Cek di `get_design_context` frame `7:254`, lalu catat hasilnya di sini. Kontras tetap memakai `--ink-muted` di `--surface-muted` (5.01:1).
+   *Prompt 01:* frame `7:254` belum bisa dibuka (batas panggilan Figma MCP, lihat [Hasil prompt 01](#hasil-prompt-01)). Dipakai **2 % = 0.02em**, sama dengan dokumen §B3. Cek ulang di prompt 06.
 3. **`--on-primary: #FFFFFF`** ditambahkan sebagai token semantic untuk teks/ikon di atas `--primary`, `--action`, dan `--danger`.
 4. **`text-label-strong`** (13/20, 600) ditambahkan ke `tailwind.config.ts`.
 
@@ -348,7 +349,7 @@ Pasangan terlarang dari §B2.4 tetap berlaku: `--primary` di `--primary-soft` (4
 
 | Layar / frame | Elemen | Pasangan di Figma | Diganti dengan | Prompt |
 |---|---|---|---|---|
-| (belum ada) | | | | |
+| Semua (komponen `Button`) | Hover tombol `ghost` | `--primary` di `--primary-soft` (4.39) | Teks hover `--primary-strong` (6.17) | 01 |
 
 ## Elemen FSD yang tidak ada di Figma
 
@@ -367,7 +368,7 @@ Ikuti komponen Figma yang paling mirip (aturan `AGENT.md` §8). Catat hasil akhi
 | Toast MSG-19 (hapus user), MSG-31 (pindah dokter), MSG-35 (lanjut tahap) | FSD §11 | Toast `3:129` dengan posisi seperti `20:8287` | 06, 07, 09 |
 | Toast error teknis basis pengetahuan (UC-11 E1) dan error RPC Supabase | USER-WORKFLOW §9, prompt 02 | Toast Error `3:137` | 09 |
 | Pohon keputusan tanpa sorotan (dibuka dari menu) | FSD §2.1, DESIGN.md §5.7 | `16:2454` tanpa efek redup | 13 |
-| Sidebar mode ikon saja 72 px (1024–1279 px) dan pesan "Gunakan layar minimal 1024 px" | UI-UX §B4.2–B4.3 | Nav Item `4:57`/`4:64` tanpa label + tooltip. Semua frame Web berukuran 1440 px | 01 |
+| Sidebar mode ikon saja 72 px (1024–1279 px) dan pesan "Gunakan layar minimal 1024 px" | UI-UX §B4.2–B4.3 | Nav Item `4:57`/`4:64` tanpa label + tooltip. Semua frame Web berukuran 1440 px. Hasil prompt 01: item 40 × 40 px, label `sr-only` + tooltip kanan; badge peran disembunyikan (peran tetap tampil di topbar); pesan < 1024 px berupa strip `info-soft` di atas topbar, aplikasi `min-width` 1024 px | 01 |
 
 ## Frame Figma yang tidak ada di FSD
 
@@ -376,9 +377,41 @@ Ikuti komponen Figma yang paling mirip (aturan `AGENT.md` §8). Catat hasil akhi
 | Semua frame Mobile (67) | halaman `1:5` | FSD dan UI-UX §B4.3 menetapkan lebar minimum 1024 px. Dipakai di prompt 15 (opsional). |
 | Login · Data tersimpan rusak (MSG-50), Versi data berubah (MSG-51) | `43:21194`, `43:21298`, `43:21905`, `43:21978` | Berasal dari FSD §2.4 (localStorage), yang diganti Supabase (AGENT.md §12). Kemungkinan tidak dipakai. Putuskan di prompt 05. |
 | Panel brand login: daftar "Alur pemeriksaan" P01–P07 | `6:216` (di dalam `6:207`) | Tidak ada di wireframe §A6.1 maupun FSD §3.1. Ikuti Figma (layout dan gaya visual). |
-| Badge Status = Netral | `3:81` | Tidak ada di §B2.3. Belum jelas pemakaiannya. Cek saat prompt 01. |
+| Badge Status = Netral | `3:81` | Tidak ada di §B2.3. Deskripsi komponen Figma: "Netral untuk badge peran". Prompt 01: `Badge tone="neutral"` untuk badge peran di sidebar. |
 | Tab Bar Item, App Bar, Bottom Nav, Status Bar (mobile) | `4:124`, `5:268`, `5:281`, `5:261` | Khusus mobile (prompt 15). Status Bar adalah bagian perangkat, tidak dibuat. |
 | Dokumentasi · Model sistem | `23:16114` | Kolom "Arsitektur (berjalan penuh di browser)" sudah tidak sesuai setelah pindah ke Supabase. |
 | Dokumentasi · ERD | `23:15743` | Menggambar entitas Pemeriksaan, Aturan, Tindakan sebagai tabel. Basis pengetahuan tetap di `src/knowledge` (AGENT.md §4), bukan tabel database (prompt 02). |
 | Panduan untuk tim, Poster A2, Ikon | `17:5493`, `23:16251`, `2:2` | Bukan layar aplikasi. |
 | Web / Admin · Dialog reset data demo, Login setelah reset (MSG-21) | `20:7875`, `43:21098` | Ada di FSD §4.4, tetapi mekanismenya berubah: reset tidak lagi menghapus localStorage. Reset lewat Edge Function (prompt 06). Tampilan tetap ikuti Figma. |
+
+## Hasil prompt 01
+
+Tanggal 2026-12-10. Komponen ada di `src/components/ui` dan `src/components/layout`, dibandingkan di `/_ui` (hanya mode pengembangan) dan `/_ui/app-shell`.
+
+### Sumber Figma yang terbaca
+
+Figma MCP paket Starter berhenti memberi akses setelah beberapa panggilan (pesan "tool call limit on the Starter plan"). Yang sempat terbaca:
+
+| Panggilan | Node | Hasil |
+|---|---|---|
+| `get_variable_defs` | `5:51` | Sama dengan tabel variabel di atas (warna, tipografi, radius) |
+| `get_metadata` | `0:1` | Ukuran semua komponen library (dipakai untuk ukuran di bawah) |
+| `get_design_context` | `3:43` Button, `3:50` Chip Kode, `3:83` Badge Status, `3:128` Input | Kode acuan + screenshot, diikuti persis |
+
+Belum terbaca: Toast `3:155`, Radio Card `4:45`, Radio Group `20:11399`, Segmented `4:56`, Nav Item `4:71`, Tab `4:98`, Stat Card `4:107`, Sidebar `5:52`, Topbar `5:252`, Footer `5:255`, dan frame dashboard `9:1020`. Komponen ini dibangun dari ukuran `get_metadata` + UI-UX-DESIGN-SYSTEM §B10. **Bandingkan ulang dengan Figma** saat kuota MCP tersedia (atau buka `/_ui` berdampingan dengan file Figma).
+
+Ukuran dari `get_metadata` yang dipakai: Toast 360 × 48, Radio Card 280 × 76 (terpilih 78), Radio Group vertikal 2 kartu = 162 (jarak 8), Segmented 240 × 40, Nav Item 208 × 40, Stat Card 240 × 98 (aktif 100), Sidebar 240 × 900, Topbar 1200 × 64, Footer 1200 × 48.
+
+### Perbedaan yang sengaja dipertahankan
+
+| Komponen | Figma | Kode | Alasan |
+|---|---|---|---|
+| Input fokus, RadioCard terpilih, StatCard aktif | Border 2 px (tinggi bertambah 2 px: 76 → 78, 98 → 100) | Border 1 px + inset shadow 1 px (`shadow-inset-primary`) | Tampilan sama, tetapi layout tidak bergeser saat memilih |
+| Tombol `ghost` hover | (tidak ada state hover di Figma) | Teks `primary-strong` di `primary-soft` | `primary` di `primary-soft` 4.39:1 |
+| Fokus keyboard tombol, tab, kartu | (tidak ada state fokus di Figma kecuali Input) | `focus-ring` 2 px `surface` + 2 px `primary` (§B5) | Wajib terlihat (§B13). Input mengikuti state Fokus Figma (border primary 2 px) |
+| Label StatusBadge | "Berhasil", "Gagal" | Sama dengan Figma | DESIGN.md §3.2 menulis "PSA berhasil"/"PSA gagal"; Figma menang untuk tampilan |
+| Chip `R` | Border `border-strong` (tinggi 26) | Sama dengan Figma | DESIGN.md §3.1 menulis `--border`; `--border` hanya 1.32:1 |
+| Ikon | SVG Lucide dari Figma | `lucide-react` `strokeWidth={1.75}` | Pustaka ikon yang sama (frame `2:2`), tidak perlu mengunduh aset |
+| Logo sidebar | Belum terbaca | Kotak 32 px `primary` berisi "P" (mono) | Placeholder; samakan dengan `5:52` saat bisa dibuka |
+| Topbar kanan | Belum terbaca | Nama user (`Label Strong`) + peran (`Caption`) + avatar inisial | Peran tetap terlihat saat sidebar mode ikon |
+

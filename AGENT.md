@@ -232,3 +232,9 @@ Catat di sini keputusan yang diambil saat implementasi, satu baris per keputusan
 - 2026-12-07 — Backend memakai Supabase (Auth, Postgres, Edge Functions) menggantikan localStorage — permintaan pemilik proyek
 - 2026-12-07 — Dokumen spesifikasi dipindah ke `docs/`; peta Figma memakai salinan file `s2zTfXzqQLVN59hVgVj1KG` — file asli hanya bisa dibagikan *can view* (draft paket Starter), sehingga tidak bisa dibaca Figma MCP.
 - 2026-12-07 — React Router tetap v6 sesuai stack, walau `npm audit` melaporkan advisory open redirect dan ReDoS yang baru diperbaiki di v7 — parameter `?redirect=` wajib divalidasi (hanya path internal yang diawali satu `/`) di prompt 05.
+- 2026-12-10 — Komponen aksesibel memakai Radix primitives (`react-dialog`, `react-tabs`, `react-tooltip`, `react-radio-group`) dengan gaya sendiri; Select memakai `<select>` native — fokus, keyboard, dan ARIA tidak ditulis ulang; select native sudah aksesibel.
+- 2026-12-10 — Font dimuat lewat `<link>` Google Fonts di `index.html` (Plus Jakarta Sans 400–700, JetBrains Mono 700), bukan `@import` di CSS — tidak berantai dengan CSS utama; berat 700 sesuai variabel Figma `Code`.
+- 2026-12-10 — Toast dibuat sendiri (`ToastProvider` + `useToast`, maks. 3, sukses/info 3 detik, error 5 detik) — cukup kecil, tidak perlu Radix Toast.
+- 2026-12-10 — Dialog dan Sheet mencatat elemen yang fokus saat dibuka lalu mengembalikan fokus ke sana — Radix hanya mengembalikan fokus ke `Dialog.Trigger`, sedangkan dialog aplikasi dibuka dari state.
+- 2026-12-10 — Halaman `/_ui` dan `/_ui/app-shell` hanya ada saat `import.meta.env.DEV`; `SetupOk` dimuat lazy — `/_ui` tetap bisa dibuka sebelum `.env.local` Supabase diisi.
+- 2026-12-10 — Shadow berisi `var()` ditulis sebagai token bernama di `tailwind.config.ts` (`shadow-inset-primary`, dst.), bukan kelas arbitrer — Tailwind v3 membaca `shadow-[…var(…)]` sebagai warna bayangan sehingga rule-nya rusak.
