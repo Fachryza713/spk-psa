@@ -357,7 +357,7 @@ Ikuti komponen Figma yang paling mirip (aturan `AGENT.md` §8). Catat hasil akhi
 
 | Elemen FSD | Sumber | Frame acuan terdekat | Prompt |
 |---|---|---|---|
-| Route `*` (redirect) | FSD §2.1 | Tidak butuh layar | 05 |
+| Route `*` (redirect) | FSD §2.1 | Tidak butuh layar. Hasil prompt 05: `/` dan route tak dikenal → halaman awal peran, atau `/login` | 05 |
 | Rekam medis kosong (MSG-41) versi Web | FSD §9.1 | Mobile `43:23058` + layout Web `16:1999` + EmptyState `20:8815` | 11 |
 | Data pasien kosong ("Belum ada pasien terdaftar") | DESIGN.md §8 | `25:16989` pencarian kosong | 07 |
 | Daftar user kosong ("Belum ada user selain admin") | DESIGN.md §8 | `25:16989` | 06 |
@@ -375,7 +375,7 @@ Ikuti komponen Figma yang paling mirip (aturan `AGENT.md` §8). Catat hasil akhi
 | Frame | node-id | Catatan |
 |---|---|---|
 | Semua frame Mobile (67) | halaman `1:5` | FSD dan UI-UX §B4.3 menetapkan lebar minimum 1024 px. Dipakai di prompt 15 (opsional). |
-| Login · Data tersimpan rusak (MSG-50), Versi data berubah (MSG-51) | `43:21194`, `43:21298`, `43:21905`, `43:21978` | Berasal dari FSD §2.4 (localStorage), yang diganti Supabase (AGENT.md §12). Kemungkinan tidak dipakai. Putuskan di prompt 05. |
+| Login · Data tersimpan rusak (MSG-50), Versi data berubah (MSG-51) | `43:21194`, `43:21298`, `43:21905`, `43:21978` | Berasal dari FSD §2.4 (localStorage), yang diganti Supabase (AGENT.md §12). **Diputuskan di prompt 05: tidak dipakai.** Data tidak lagi disimpan di localStorage, jadi tidak ada data rusak atau versi data lokal. |
 | Panel brand login: daftar "Alur pemeriksaan" P01–P07 | `6:216` (di dalam `6:207`) | Tidak ada di wireframe §A6.1 maupun FSD §3.1. Ikuti Figma (layout dan gaya visual). |
 | Badge Status = Netral | `3:81` | Tidak ada di §B2.3. Deskripsi komponen Figma: "Netral untuk badge peran". Prompt 01: `Badge tone="neutral"` untuk badge peran di sidebar. |
 | Tab Bar Item, App Bar, Bottom Nav, Status Bar (mobile) | `4:124`, `5:268`, `5:281`, `5:261` | Khusus mobile (prompt 15). Status Bar adalah bagian perangkat, tidak dibuat. |
@@ -413,5 +413,28 @@ Ukuran dari `get_metadata` yang dipakai: Toast 360 × 48, Radio Card 280 × 76 (
 | Chip `R` | Border `border-strong` (tinggi 26) | Sama dengan Figma | DESIGN.md §3.1 menulis `--border`; `--border` hanya 1.32:1 |
 | Ikon | SVG Lucide dari Figma | `lucide-react` `strokeWidth={1.75}` | Pustaka ikon yang sama (frame `2:2`), tidak perlu mengunduh aset |
 | Logo sidebar | Belum terbaca | Kotak 32 px `primary` berisi "P" (mono) | Placeholder; samakan dengan `5:52` saat bisa dibuka |
-| Topbar kanan | Belum terbaca | Nama user (`Label Strong`) + peran (`Caption`) + avatar inisial | Peran tetap terlihat saat sidebar mode ikon |
+| Topbar kanan | Belum terbaca | Nama user (`Label Strong`) + badge peran netral (sejak prompt 05; prompt 01: teks `Caption`) + avatar inisial | Peran tetap terlihat saat sidebar mode ikon; prompt 05 meminta badge peran |
+
+## Hasil prompt 05
+
+Tanggal 2026-12-10. Login, 403, dialog Keluar, dan guard route.
+
+### Sumber Figma
+
+Figma MCP masih terkena batas panggilan paket Starter (`get_screenshot` `6:207` ditolak). **Tidak ada frame prompt 05 yang terbaca.** Atas pilihan pemilik proyek, layar dibangun dari UI-UX-DESIGN-SYSTEM §A6.1, DESIGN.md §5.1, FSD §3, catatan peta ini (panel merek `6:216`), dan komponen `src/components/ui` yang sudah dicocokkan dengan Figma di prompt 01.
+
+**Bandingkan ulang dengan Figma** saat kuota tersedia: `6:207` Login, `6:299` Login gagal, `25:20259` kolom kosong, `43:21002` setelah keluar, `16:3017` 403, `20:7802` dialog Keluar, `43:21552` pasien tidak ditemukan, `5:252` Topbar.
+
+### Yang dibangun dan sumbernya
+
+| Layar / elemen | Kode | Sumber tampilan |
+|---|---|---|
+| Login: panel `primary` 40 % (nama, kalimat tujuan, "Alur pemeriksaan" P01–P07 dari basis pengetahuan, keterangan TA) dan kolom form 60 % | `src/routes/Login.tsx` | §A6.1, DESIGN.md §5.1, `6:216` (nama layer saja) |
+| Form login di dalam `Card`, lebar maks. 420 px; banner MSG-03 di atas field | `Login.tsx`, `Banner`, `Field`, `Input` | DESIGN.md §5.1 ("kartu form login", "banner merah di atas field") |
+| Tombol tampil/sembunyi password: tombol ikon 36 px di dalam input, ikon `ink-muted` | `src/components/ui/PasswordInput.tsx` | §B10.1 tombol ikon, warna ikon Input `3:128` |
+| Kotak "Akun demo": kartu di bawah form, 4 baris yang bisa diklik (username dan password mono, badge peran netral) | `Login.tsx` | §A6.1, `Badge` netral `3:81` |
+| 403: tengah layar, ikon `ShieldX` di lingkaran `danger-soft`, "403" mono, judul, MSG-06, tombol primary | `src/routes/Forbidden.tsx` | FSD §3.3; pola EmptyState §B10.15 |
+| Dialog Keluar (MSG-04), tombol "Keluar" primary | `src/components/layout/AppLayout.tsx` + `Dialog` | `Dialog` prompt 01 (acuan `20:7802` dari deskripsi komponen) |
+| Topbar kanan: nama + `Badge` peran netral + avatar inisial | `src/components/layout/Topbar.tsx` | Prompt 05 meminta badge peran; prompt 01 memakai teks Caption |
+| Placeholder halaman yang belum dibuat ("Segera dibangun (prompt NN)") | `src/routes/Segera.tsx` | `EmptyState` di dalam `Card` |
 

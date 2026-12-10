@@ -53,6 +53,7 @@ src/
   App.tsx                     # router + layout
   routes/                     # satu file per halaman (lihat PRD §10)
     Login.tsx
+    Segera.tsx                # placeholder halaman yang belum dibuat (dihapus setelah semua prompt)
     admin/Users.tsx
     resepsionis/Pasien.tsx
     resepsionis/PasienBaru.tsx
@@ -63,6 +64,8 @@ src/
     PohonKeputusan.tsx
     Tentang.tsx
     Forbidden.tsx
+  features/
+    auth/                     # AuthProvider + useAuth, akses.ts (route → peran, ?redirect), akun-demo.ts
   knowledge/
     psa-tree.ts               # basis pengetahuan: node P, tindakan T, aturan R (SATU-SATUNYA sumber)
     perawatan-map.ts          # mapping node → perawatan ke-1..8 (asumsi A2)
@@ -78,13 +81,15 @@ src/
     seed.ts
   components/
     ui/                       # Button, Badge, Chip, Card, Dialog, Sheet, Input, Select, RadioCard, Segmented, Toast, Table, EmptyState
-    layout/                   # AppShell, Sidebar, Topbar, RequireRole
+    layout/                   # AppShell, AppLayout (route layout + dialog Keluar), Sidebar, Topbar, RequireRole
     perawatan/                # Stepper, KartuPemeriksaan, KartuRekomendasi, KartuJadwalKontrol, HeaderPasien
     rekam-medis/              # Timeline, TimelineEntry
   lib/
     supabase.ts               # client browser (kunci publik saja)
     db/                       # fungsi bertipe per domain: pasien.ts, kasus.ts, users.ts
     errors.ts                 # error Supabase/Postgres → pesan Bahasa Indonesia
+    pesan.ts                  # teks katalog pesan FSD §11 (MSG-xx)
+    auth-email.ts             # username → email sintetis Supabase Auth
     format.ts                 # format tanggal, umur
   types.ts                    # tipe domain FSD §10, dipetakan dari types/database.ts
   types/database.ts           # hasil `npm run db:types`, jangan diedit manual
@@ -184,9 +189,12 @@ Data di Supabase, lihat `supabase/migrations`.
 
 ## 7. Auth dan route guard
 
-- `RequireRole` membungkus route per peran. Belum login → `/login`. Peran salah → `/403`.
-- Sesi disimpan di store auth (ikut persist). Tidak perlu token.
-- Dokter hanya boleh membuka pasien yang `dokterId`-nya sama dengan id dokter yang login. Pasien lain → `/403`.
+- Login lewat Supabase Auth dengan email sintetis `username@spk-psa.local`. `AuthProvider` (`src/features/auth`) menyimpan sesi dan profil; komponen memakai `useAuth()`. Sesi disimpan supabase-js di localStorage, jadi bertahan setelah refresh.
+- Daftar route dan peran ada di satu tempat: `RUTE` di `src/features/auth/akses.ts`. Router di `App.tsx` dan validasi `?redirect` memakai daftar itu.
+- `RequireRole` membungkus route per peran. Belum login → `/login?redirect=<path>`. Peran salah → `/403`. Setelah tombol Keluar → `/login` tanpa redirect.
+- Route dengan `:id` pasien: guard membaca `v_pasien`. RLS sudah menyembunyikan pasien dokter lain, jadi pasien itu terbaca "tidak ada" → `/dokter` + toast MSG-40.
+- Breadcrumb topbar diisi halaman dengan `useBreadcrumbs([...])`.
+- Test komponen yang butuh Supabase memakai `vi.mock('@/lib/supabase', () => import('@/test/supabase-fake'))` dan `renderApp()` dari `src/test/render-app.tsx`.
 
 ## 8. UI
 
@@ -252,7 +260,7 @@ Catat di sini keputusan yang diambil saat implementasi, satu baris per keputusan
 - 2026-12-10 — Font dimuat lewat `<link>` Google Fonts di `index.html` (Plus Jakarta Sans 400–700, JetBrains Mono 700), bukan `@import` di CSS — tidak berantai dengan CSS utama; berat 700 sesuai variabel Figma `Code`.
 - 2026-12-10 — Toast dibuat sendiri (`ToastProvider` + `useToast`, maks. 3, sukses/info 3 detik, error 5 detik) — cukup kecil, tidak perlu Radix Toast.
 - 2026-12-10 — Dialog dan Sheet mencatat elemen yang fokus saat dibuka lalu mengembalikan fokus ke sana — Radix hanya mengembalikan fokus ke `Dialog.Trigger`, sedangkan dialog aplikasi dibuka dari state.
-- 2026-12-10 — Halaman `/_ui` dan `/_ui/app-shell` hanya ada saat `import.meta.env.DEV`; `SetupOk` dimuat lazy — `/_ui` tetap bisa dibuka sebelum `.env.local` Supabase diisi.
+- 2026-12-10 — Halaman `/_ui` dan `/_ui/app-shell` hanya ada saat `import.meta.env.DEV` — halaman pembanding Figma, tidak ikut build produksi. (`SetupOk` dari prompt 00 dihapus di prompt 05; `/` sekarang diarahkan seperti route `*`.)
 - 2026-12-10 — Shadow berisi `var()` ditulis sebagai token bernama di `tailwind.config.ts` (`shadow-inset-primary`, dst.), bukan kelas arbitrer — Tailwind v3 membaca `shadow-[…var(…)]` sebagai warna bayangan sehingga rule-nya rusak.
 - 2026-12-10 — Tipe domain di `src/types.ts` memakai nama kolom database (snake_case), tidak dikonversi ke camelCase FSD §10 — satu bentuk data dari database sampai UI, tanpa lapisan mapping.
 - 2026-12-10 — "Hari ini" di database (tahun no. RM, cek tanggal lahir, cek jadwal kontrol, umur) memakai zona `Asia/Jakarta` — server Supabase memakai UTC; tanpa ini pasien yang didaftarkan 1 Januari pukul 00.00–06.59 WIB mendapat no. RM tahun lalu.
@@ -271,3 +279,12 @@ Catat di sini keputusan yang diambil saat implementasi, satu baris per keputusan
 - 2026-12-10 — `reset_demo_data()` hanya menjalankan TRUNCATE, tanpa menonaktifkan trigger — TRUNCATE tidak memicu trigger baris `riwayat_guard`, jadi guard tetap aktif untuk semua akses lain dan tidak perlu `ALTER TABLE` (yang mengunci tabel).
 - 2026-12-10 — `seed-data.json` dibangun dari tanggal acuan tetap (15 Januari 2026) dan disimpan sebagai offset — hasil `npm run seed:generate` selalu sama, sehingga test bisa membandingkannya dengan file yang di-commit.
 - 2026-12-10 — Skrip Node memakai `tsx --tsconfig tsconfig.node.json` dan `tsconfig.node.json` punya alias `@/*` — skrip seed memakai mesin inferensi dari `src/`.
+- 2026-12-10 — Username case-sensitive (FSD §3.1) dicek setelah `signInWithPassword` dengan membandingkan input dengan `profiles.username`; jika beda, sesi langsung ditutup dan MSG-03 ditampilkan — Supabase Auth menyimpan email huruf kecil, jadi `Admin` dan `admin` memakai email yang sama.
+- 2026-12-10 — Logout memakai `signOut({ scope: 'local' })` — akun demo dipakai bersama di banyak perangkat; scope default (`global`) akan mengeluarkan semua perangkat.
+- 2026-12-10 — Semua penolakan login dari Supabase Auth (`invalid_credentials`, `user_banned`, `email_not_confirmed`, format email tidak valid) ditampilkan sebagai MSG-03; error jaringan dan batas percobaan memakai pesan sendiri tanpa mengosongkan password — BR-01 tetap terpenuhi, dan pengguna tahu kalau masalahnya koneksi.
+- 2026-12-10 — Profil yang `deleted_at`-nya terisi tidak bisa login dan sesinya yang tersimpan ditutup saat aplikasi dimuat — akun yang dihapus admin tidak boleh dipakai lagi.
+- 2026-12-10 — `?redirect` dipakai hanya jika berupa path internal (diawali satu `/`, tanpa `\`) yang cocok dengan `RUTE` untuk peran itu — mencegah open redirect (catatan React Router v6 di atas).
+- 2026-12-10 — Id pasien yang bukan UUID langsung dianggap tidak ditemukan (MSG-40), tanpa query — Postgres menolak teks non-UUID dengan error 22P02.
+- 2026-12-10 — Pendaftaran mandiri dimatikan di project dengan `supabase config push` dari config sementara yang hanya berisi `auth.enable_signup = false` — `config.jsonc` proyek berbeda di 14 pengaturan lain dari project (site URL, MFA, pooler) dan tidak boleh ikut terkirim.
+- 2026-12-10 — Kotak akun demo dan seed memakai satu daftar `AKUN_DEMO` (`src/features/auth/akun-demo.ts`) — data akun PRD §5 tidak ditulis dua kali.
+- 2026-12-10 — Topbar menampilkan peran sebagai `Badge` netral (prompt 05), bukan teks Caption dari prompt 01 — frame Topbar `5:252` belum terbaca; samakan saat kuota Figma tersedia.

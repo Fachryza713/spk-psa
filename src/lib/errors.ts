@@ -32,6 +32,8 @@ const PESAN_PER_KODE: Record<string, string> = {
   PGRST116: 'Data tidak ditemukan.',
   PGRST301: 'Sesi Anda tidak valid. Silakan login kembali.',
   PGRST303: 'Sesi Anda sudah berakhir. Silakan login kembali.',
+  // Supabase Auth
+  over_request_rate_limit: 'Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.',
 };
 
 const POLA_JARINGAN =

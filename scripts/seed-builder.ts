@@ -10,6 +10,7 @@
 import { fileURLToPath } from 'node:url';
 import { addDays, addMinutes, differenceInCalendarDays, parseISO } from 'date-fns';
 import { applyEffects, buildEntry, evaluate } from '@/engine/inference';
+import { AKUN_DEMO } from '@/features/auth/akun-demo';
 import { usernameToEmail } from '@/lib/auth-email';
 import type { CurrentNode, InputPemeriksaan, NodeId } from '@/types';
 import type {
@@ -164,13 +165,6 @@ function sampaiPengisianSaluranAkar(p: Perawatan): Perawatan {
     .akhiriKunjungan();
 }
 
-const AKUN: Omit<SeedUser, 'email'>[] = [
-  { username: 'admin', password: 'admin123', nama: 'Admin Klinik', role: 'admin' },
-  { username: 'resepsionis', password: 'resep123', nama: 'Rina Wulandari', role: 'resepsionis' },
-  { username: 'drg.andi', password: 'dokter123', nama: 'drg. Andi Wijaya', role: 'dokter' },
-  { username: 'drg.sinta', password: 'dokter123', nama: 'drg. Sinta Maharani', role: 'dokter' },
-];
-
 type DataPasien = Omit<SeedPasien, 'terdaftar' | 'kasus'>;
 
 function pasienDenganKasus(data: DataPasien, perawatan: Perawatan): SeedPasien {
@@ -299,7 +293,14 @@ export function buildSeedData(): SeedData {
   return {
     version: 1,
     pendaftar: 'resepsionis',
-    users: AKUN.map((u) => ({ ...u, email: usernameToEmail(u.username) })),
+    // Akun demo (PRD §5) diambil dari sumber yang sama dengan kotak "Akun demo" di halaman login.
+    users: AKUN_DEMO.map(({ username, password, nama, role }): SeedUser => ({
+      username,
+      password,
+      nama,
+      role,
+      email: usernameToEmail(username),
+    })),
     pasien: [...pasien].sort((a, b) => urutan(a) - urutan(b)),
   };
 }

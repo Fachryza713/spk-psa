@@ -30,6 +30,11 @@ export default defineConfig([
     languageOptions: { globals: globals.node },
   },
   {
+    // Helper test tidak ikut Fast Refresh, jadi boleh mengekspor fungsi bersama komponen.
+    files: ['src/test/**/*.{ts,tsx}', 'src/**/*.test.{ts,tsx}'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
+  {
     // Kunci service role melewati RLS. Hanya boleh dipakai skrip Node di scripts/, tidak di src/.
     files: ['src/**/*.{ts,tsx}'],
     rules: {

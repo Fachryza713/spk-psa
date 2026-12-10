@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
+import { Badge } from '@/components/ui/Badge';
 
 export interface Crumb {
   label: string;
@@ -24,7 +25,7 @@ function initials(name: string) {
     .join('');
 }
 
-/** Topbar 64 px: breadcrumb kiri, nama user kanan (Figma Topbar 5:252). */
+/** Topbar 64 px: breadcrumb kiri, nama user dan badge peran kanan (Figma Topbar 5:252). */
 export function Topbar({ breadcrumbs, userName, roleLabel }: TopbarProps) {
   return (
     <header className="flex h-topbar shrink-0 items-center justify-between gap-6 border-b border-border bg-surface px-8">
@@ -62,9 +63,9 @@ export function Topbar({ breadcrumbs, userName, roleLabel }: TopbarProps) {
         </ol>
       </nav>
       <div className="flex shrink-0 items-center gap-3">
-        <div className="text-right">
+        <div className="flex flex-col items-end gap-0.5">
           <p className="text-label-strong text-ink">{userName}</p>
-          <p className="text-caption text-ink-muted">{roleLabel}</p>
+          <Badge tone="neutral">{roleLabel}</Badge>
         </div>
         <span
           aria-hidden="true"

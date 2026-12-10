@@ -40,6 +40,12 @@ describe('pesanError', () => {
     );
   });
 
+  it('memetakan batas percobaan Supabase Auth', () => {
+    expect(pesanError({ name: 'AuthApiError', code: 'over_request_rate_limit', status: 429 })).toBe(
+      'Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.',
+    );
+  });
+
   it('mengenali error jaringan', () => {
     expect(pesanError({ code: '', message: 'TypeError: Failed to fetch' })).toBe(PESAN_JARINGAN);
     expect(pesanError(new TypeError('Load failed'))).toBe(PESAN_JARINGAN);

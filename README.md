@@ -24,6 +24,7 @@ npm install
    - `VITE_SUPABASE_URL`: URL project.
    - `VITE_SUPABASE_ANON_KEY`: publishable key (`sb_publishable_...`) atau legacy anon key.
    - `SUPABASE_SERVICE_ROLE_KEY`: hanya untuk skrip Node di `scripts/`. Jangan diberi awalan `VITE_` dan jangan dipakai di `src/`. ESLint menolak pemakaiannya di `src/`.
+   - `VITE_SHOW_DEMO_ACCOUNTS` (opsional): `false` menyembunyikan kotak akun demo di halaman login. Default tampil.
 3. Hubungkan Supabase CLI ke project (dibutuhkan `npm run db:types`):
 
 ```bash
@@ -45,6 +46,23 @@ npx supabase test db --remote --yes   # test pgTAP di project yang di-link; semu
 ```
 
 Supabase CLI v3 memakai `--remote` untuk project yang di-link (dulu `--linked`).
+
+## Auth
+
+Login memakai username. Supabase Auth butuh email, jadi setiap username diberi email sintetis `username@spk-psa.local` (`src/lib/auth-email.ts`). Email ini tidak pernah dipakai untuk mengirim surat.
+
+Pendaftaran mandiri (sign up) **harus mati**: akun hanya dibuat admin. Jika project Supabase baru, matikan dengan salah satu cara berikut:
+
+- **Dashboard:** Authentication → Sign In / Providers → matikan **Allow new users to sign up** (di dashboard lama: Authentication → Settings → **Enable email signups**), lalu **Save**. Provider Email tetap aktif, karena login memakai email + password.
+- **CLI:** `supabase/config.jsonc` sudah berisi `"auth": { "enable_signup": false }`. Jangan langsung `npx supabase config push`: perintah itu juga mengirim pengaturan lokal lain (site URL, MFA, pooler). Jalankan `npx supabase config diff` dulu dan pastikan hanya `auth.enable_signup` yang berubah.
+
+Cek hasilnya (harus `true`):
+
+```bash
+curl -s "$VITE_SUPABASE_URL/auth/v1/settings" -H "apikey: $VITE_SUPABASE_ANON_KEY" | grep -o '"disable_signup":[a-z]*'
+```
+
+Dengan sign up mati, `auth.admin.createUser` (service role, dipakai `npm run seed` dan Edge Function admin) tetap bisa membuat user.
 
 ## Data demo
 
