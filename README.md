@@ -33,6 +33,19 @@ npx supabase link --project-ref <project-ref>
 
 `.env`, `.env.local`, dan `supabase/.temp` tidak di-commit.
 
+## Database
+
+Skema (tabel, view, RLS, fungsi RPC) ada di `supabase/migrations/`. Semua perubahan skema lewat file migration baru, tidak dari dashboard.
+
+```bash
+npx supabase db push --remote         # terapkan migration baru ke project yang di-link
+npm run db:types                      # buat ulang src/types/database.ts setelah skema berubah
+npx supabase test db                  # test pgTAP di database lokal (butuh Docker Desktop)
+npx supabase test db --remote --yes   # test pgTAP di project yang di-link; semua perubahan di-rollback
+```
+
+Supabase CLI v3 memakai `--remote` untuk project yang di-link (dulu `--linked`).
+
 ## Menjalankan
 
 ```bash

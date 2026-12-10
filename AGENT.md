@@ -82,11 +82,19 @@ src/
     perawatan/                # Stepper, KartuPemeriksaan, KartuRekomendasi, KartuJadwalKontrol, HeaderPasien
     rekam-medis/              # Timeline, TimelineEntry
   lib/
-    id.ts                     # generator id dan no. RM
+    supabase.ts               # client browser (kunci publik saja)
+    db/                       # fungsi bertipe per domain: pasien.ts, kasus.ts, users.ts
+    errors.ts                 # error Supabase/Postgres → pesan Bahasa Indonesia
     format.ts                 # format tanggal, umur
-  types.ts                    # tipe dari PRD §9
+  types.ts                    # tipe domain FSD §10, dipetakan dari types/database.ts
+  types/database.ts           # hasil `npm run db:types`, jangan diedit manual
   index.css                   # CSS variables token
+supabase/
+  migrations/                 # skema, view, RLS, RPC (satu-satunya cara mengubah skema)
+  tests/database/             # test pgTAP (`npx supabase test db`)
 ```
+
+id dan no. RM dibuat database (no. RM lewat trigger `set_no_rm`, BR-05).
 
 ## 4. Aturan paling penting: basis pengetahuan terpisah dari UI
 
@@ -167,6 +175,12 @@ Aturan:
 
 Data di Supabase, lihat `supabase/migrations`.
 
+- Komponen tidak memanggil `supabase` langsung. Baca dan tulis lewat `src/lib/db/`, dibungkus TanStack Query.
+- Klien hanya boleh INSERT ke `pasien` (resepsionis). Semua penulisan lain lewat RPC: `mulai_perawatan`, `buka_kunjungan`, `simpan_langkah`, `konfirmasi_tindakan`, `akhiri_kunjungan`, `mulai_siklus_baru`, `pindah_dokter`.
+- Mesin inferensi tetap di frontend. Frontend menghitung `evaluate()`, lalu mengirim entri dan efeknya (`PatchKasus`) ke `simpan_langkah`; RPC menyimpannya dalam satu transaksi dan menolak tahap yang salah.
+- Status pasien dibaca dari view `v_pasien` (FSD §9.3), tidak dihitung ulang di frontend.
+- Error ditampilkan dengan `pesanError()` dari `src/lib/errors.ts`.
+
 ## 7. Auth dan route guard
 
 - `RequireRole` membungkus route per peran. Belum login → `/login`. Peran salah → `/403`.
@@ -239,3 +253,11 @@ Catat di sini keputusan yang diambil saat implementasi, satu baris per keputusan
 - 2026-12-10 — Dialog dan Sheet mencatat elemen yang fokus saat dibuka lalu mengembalikan fokus ke sana — Radix hanya mengembalikan fokus ke `Dialog.Trigger`, sedangkan dialog aplikasi dibuka dari state.
 - 2026-12-10 — Halaman `/_ui` dan `/_ui/app-shell` hanya ada saat `import.meta.env.DEV`; `SetupOk` dimuat lazy — `/_ui` tetap bisa dibuka sebelum `.env.local` Supabase diisi.
 - 2026-12-10 — Shadow berisi `var()` ditulis sebagai token bernama di `tailwind.config.ts` (`shadow-inset-primary`, dst.), bukan kelas arbitrer — Tailwind v3 membaca `shadow-[…var(…)]` sebagai warna bayangan sehingga rule-nya rusak.
+- 2026-12-10 — Tipe domain di `src/types.ts` memakai nama kolom database (snake_case), tidak dikonversi ke camelCase FSD §10 — satu bentuk data dari database sampai UI, tanpa lapisan mapping.
+- 2026-12-10 — "Hari ini" di database (tahun no. RM, cek tanggal lahir, cek jadwal kontrol, umur) memakai zona `Asia/Jakarta` — server Supabase memakai UTC; tanpa ini pasien yang didaftarkan 1 Januari pukul 00.00–06.59 WIB mendapat no. RM tahun lalu.
+- 2026-12-10 — No. RM memakai nomor terbesar tahun itu + 1, bukan jumlah + 1 (BR-05), dengan `pg_advisory_xact_lock` per tahun — hasilnya sama selama tidak ada celah, dan tetap unik jika ada.
+- 2026-12-10 — Admin boleh SELECT `kasus_psa` (di luar matriks prompt 02) — kolom "Pasien aktif" di daftar user (FSD §4.1) butuh status pasien dari kasus.
+- 2026-12-10 — `simpan_langkah` juga menolak jika `kunjungan_terbuka = false`, selalu memakai `next_node` sebagai `current_node`, dan menurunkan `tindakan_dikonfirmasi` sendiri (false jika ada tindakan, null jika tidak) — mencegah entri tercatat di kunjungan yang sudah ditutup dan data yang tidak konsisten. Frontend wajib memanggil `buka_kunjungan` saat halaman perawatan dibuka (FSD §7.6 A2).
+- 2026-12-10 — Check constraint tambahan: `telepon` mengikuti V-08, status aktif ⇔ `selesai` kosong ⇔ `current_node` ≠ SELESAI, `tindakan_dikonfirmasi` null ⇔ tidak ada tindakan — aturan FSD dijaga juga di database.
+- 2026-12-10 — Error buatan sendiri di RPC dan trigger memakai `hint = 'spk_psa'`; `errors.ts` menampilkan pesannya apa adanya, error lain dipetakan per kode — pesan teknis berbahasa Inggris tidak sampai ke pengguna.
+- 2026-12-10 — Peringatan advisor 0029 (fungsi SECURITY DEFINER bisa dipanggil user login) untuk RPC dan `auth_role()` disengaja — RPC adalah API tulis; masing-masing mengecek peran dan kepemilikan. Helper internal ada di schema `private` yang tidak diekspos.

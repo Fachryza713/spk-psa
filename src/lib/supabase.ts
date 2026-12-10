@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import type { Database } from '@/types/database';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -11,5 +12,6 @@ if (!url || !anonKey) {
 }
 
 // Client untuk browser: hanya memakai kunci publik (publishable/anon). Akses data dibatasi RLS.
-// Setelah prompt 02, ganti menjadi createClient<Database>(…) dengan tipe dari src/types/database.ts.
-export const supabase = createClient(url, anonKey);
+// Tipe Database dibuat ulang dengan `npm run db:types` setiap kali skema berubah.
+// Komponen tidak memanggil client ini langsung; pakai fungsi di src/lib/db/.
+export const supabase = createClient<Database>(url, anonKey);
