@@ -55,6 +55,8 @@ https://www.figma.com/design/TeQRaFNm3G2NjqFpUJBojx/SPK-PSA-%E2%80%94-Desain-Ant
 | 15 | `15-responsive-mobile.md` | (Opsional) Tampilan mobile dari frame Mobile Figma | 14 |
 | 16 | `16-deploy.md` | (Opsional) Deploy ke Vercel | 14 |
 
+Alternatif: `MASTER-bangun-web.md` menjalankan prompt 01–14 sekaligus dalam satu sesi, dengan commit per fitur dan titik berhenti wajib.
+
 ## Template perbaikan
 
 Salin, isi bagian dalam kurung siku, lalu kirim ke agent:
