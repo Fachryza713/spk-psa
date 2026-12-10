@@ -5,6 +5,7 @@ package-lock.json
 supabase/.temp
 supabase/config.jsonc
 src/types/database.ts
+supabase/functions/_shared/seed-data.json
 # Dokumen spesifikasi tidak diformat otomatis supaya tabel dan teks tetap persis.
 docs
 prompts

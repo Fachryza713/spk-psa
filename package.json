@@ -17,7 +17,8 @@
     "format": "prettier --write .",
     "typecheck": "tsc -b",
     "db:types": "supabase gen types typescript --remote > src/types/database.ts",
-    "seed": "tsx scripts/seed.ts"
+    "seed": "tsx --tsconfig tsconfig.node.json scripts/seed.ts",
+    "seed:generate": "tsx --tsconfig tsconfig.node.json scripts/generate-seed.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "7.0.12",

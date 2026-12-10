@@ -1,0 +1,760 @@
+{
+  "version": 1,
+  "pendaftar": "resepsionis",
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin123",
+      "nama": "Admin Klinik",
+      "role": "admin",
+      "email": "admin@spk-psa.local"
+    },
+    {
+      "username": "resepsionis",
+      "password": "resep123",
+      "nama": "Rina Wulandari",
+      "role": "resepsionis",
+      "email": "resepsionis@spk-psa.local"
+    },
+    {
+      "username": "drg.andi",
+      "password": "dokter123",
+      "nama": "drg. Andi Wijaya",
+      "role": "dokter",
+      "email": "drg.andi@spk-psa.local"
+    },
+    {
+      "username": "drg.sinta",
+      "password": "dokter123",
+      "nama": "drg. Sinta Maharani",
+      "role": "dokter",
+      "email": "drg.sinta@spk-psa.local"
+    }
+  ],
+  "pasien": [
+    {
+      "nama": "Rizky Pratama",
+      "tgl_lahir": "1988-06-30",
+      "jenis_kelamin": "L",
+      "telepon": "081234567805",
+      "alamat": "Jl. Magelang Km 7, Sleman",
+      "keluhan": "Gigi geraham kiri bawah bengkak dan sakit.",
+      "gigi": "37",
+      "dokter": "drg.sinta",
+      "terdaftar": {
+        "dayOffset": -215,
+        "minuteOffset": -20
+      },
+      "kasus": {
+        "siklus": 1,
+        "jalur": "sekali",
+        "current_node": "SELESAI",
+        "kunjungan_ke": 3,
+        "kunjungan_terbuka": false,
+        "jadwal_kontrol": {
+          "dayOffset": -25
+        },
+        "status": "gagal",
+        "jumlah_langkah": 10,
+        "mulai": {
+          "dayOffset": -215,
+          "minuteOffset": -5
+        },
+        "selesai": {
+          "dayOffset": -25,
+          "minuteOffset": 0
+        },
+        "riwayat": [
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 1,
+            "node_id": "P01",
+            "input": {
+              "hasil": "kotor"
+            },
+            "rule_id": "R02",
+            "tindakan_id": "T01",
+            "tindakan_dikonfirmasi": true,
+            "next_node": "P01",
+            "catatan": "Banyak karang gigi.",
+            "waktu": {
+              "dayOffset": -215,
+              "minuteOffset": 0
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 1,
+            "node_id": "P01",
+            "input": {
+              "hasil": "bersih"
+            },
+            "rule_id": "R01",
+            "tindakan_id": null,
+            "tindakan_dikonfirmasi": null,
+            "next_node": "P02",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -215,
+              "minuteOffset": 5
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 2,
+            "node_id": "P02",
+            "input": {
+              "hasil": "tidak_sakit"
+            },
+            "rule_id": "R03",
+            "tindakan_id": null,
+            "tindakan_dikonfirmasi": null,
+            "next_node": "P03",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -215,
+              "minuteOffset": 10
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 3,
+            "node_id": "P03",
+            "input": {
+              "hasil": "negatif"
+            },
+            "rule_id": "R05",
+            "tindakan_id": null,
+            "tindakan_dikonfirmasi": null,
+            "next_node": "P04",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -215,
+              "minuteOffset": 15
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 4,
+            "node_id": "P04",
+            "input": {
+              "perkusi": "positif",
+              "palpasi": "negatif",
+              "mobilitas": "negatif"
+            },
+            "rule_id": "R08",
+            "tindakan_id": "T03",
+            "tindakan_dikonfirmasi": true,
+            "next_node": "P03",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -215,
+              "minuteOffset": 20
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 3,
+            "node_id": "P03",
+            "input": {
+              "hasil": "negatif"
+            },
+            "rule_id": "R05",
+            "tindakan_id": null,
+            "tindakan_dikonfirmasi": null,
+            "next_node": "P04",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -215,
+              "minuteOffset": 25
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 4,
+            "node_id": "P04",
+            "input": {
+              "perkusi": "negatif",
+              "palpasi": "negatif",
+              "mobilitas": "negatif"
+            },
+            "rule_id": "R07",
+            "tindakan_id": null,
+            "tindakan_dikonfirmasi": null,
+            "next_node": "P05",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -215,
+              "minuteOffset": 30
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 6,
+            "node_id": "P05",
+            "input": {
+              "jalur": "sekali",
+              "status": "selesai"
+            },
+            "rule_id": "R09",
+            "tindakan_id": null,
+            "tindakan_dikonfirmasi": null,
+            "next_node": "P06",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -215,
+              "minuteOffset": 35
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 2,
+            "perawatan_ke": 7,
+            "node_id": "P06",
+            "input": {
+              "hasil": "tidak_sakit"
+            },
+            "rule_id": "R11",
+            "tindakan_id": null,
+            "tindakan_dikonfirmasi": null,
+            "next_node": "P07",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -208,
+              "minuteOffset": 0
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 3,
+            "perawatan_ke": 8,
+            "node_id": "P07",
+            "input": {
+              "hasil": "sakit"
+            },
+            "rule_id": "R14",
+            "tindakan_id": "T05",
+            "tindakan_dikonfirmasi": false,
+            "next_node": "SELESAI",
+            "catatan": "Nyeri tekan dan gambaran radiolusen di apeks.",
+            "waktu": {
+              "dayOffset": -25,
+              "minuteOffset": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "nama": "Dewi Lestari",
+      "tgl_lahir": "1995-02-17",
+      "jenis_kelamin": "P",
+      "telepon": "081234567804",
+      "alamat": "Jl. Parangtritis Km 3, Bantul",
+      "keluhan": "Gigi geraham kanan atas sakit saat mengunyah.",
+      "gigi": "16",
+      "dokter": "drg.sinta",
+      "terdaftar": {
+        "dayOffset": -200,
+        "minuteOffset": -20
+      },
+      "kasus": {
+        "siklus": 1,
+        "jalur": "sekali",
+        "current_node": "SELESAI",
+        "kunjungan_ke": 3,
+        "kunjungan_terbuka": false,
+        "jadwal_kontrol": {
+          "dayOffset": -9
+        },
+        "status": "berhasil",
+        "jumlah_langkah": 7,
+        "mulai": {
+          "dayOffset": -200,
+          "minuteOffset": -5
+        },
+        "selesai": {
+          "dayOffset": -9,
+          "minuteOffset": 0
+        },
+        "riwayat": [
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 1,
+            "node_id": "P01",
+            "input": {
+              "hasil": "bersih"
+            },
+            "rule_id": "R01",
+            "tindakan_id": null,
+            "tindakan_dikonfirmasi": null,
+            "next_node": "P02",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -200,
+              "minuteOffset": 0
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 2,
+            "node_id": "P02",
+            "input": {
+              "hasil": "tidak_sakit"
+            },
+            "rule_id": "R03",
+            "tindakan_id": null,
+            "tindakan_dikonfirmasi": null,
+            "next_node": "P03",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -200,
+              "minuteOffset": 5
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 3,
+            "node_id": "P03",
+            "input": {
+              "hasil": "negatif"
+            },
+            "rule_id": "R05",
+            "tindakan_id": null,
+            "tindakan_dikonfirmasi": null,
+            "next_node": "P04",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -200,
+              "minuteOffset": 10
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 4,
+            "node_id": "P04",
+            "input": {
+              "perkusi": "negatif",
+              "palpasi": "negatif",
+              "mobilitas": "negatif"
+            },
+            "rule_id": "R07",
+            "tindakan_id": null,
+            "tindakan_dikonfirmasi": null,
+            "next_node": "P05",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -200,
+              "minuteOffset": 15
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 6,
+            "node_id": "P05",
+            "input": {
+              "jalur": "sekali",
+              "status": "selesai"
+            },
+            "rule_id": "R09",
+            "tindakan_id": null,
+            "tindakan_dikonfirmasi": null,
+            "next_node": "P06",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -200,
+              "minuteOffset": 20
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 2,
+            "perawatan_ke": 7,
+            "node_id": "P06",
+            "input": {
+              "hasil": "tidak_sakit"
+            },
+            "rule_id": "R11",
+            "tindakan_id": null,
+            "tindakan_dikonfirmasi": null,
+            "next_node": "P07",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -193,
+              "minuteOffset": 0
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 3,
+            "perawatan_ke": 8,
+            "node_id": "P07",
+            "input": {
+              "hasil": "tidak_sakit"
+            },
+            "rule_id": "R13",
+            "tindakan_id": "T06",
+            "tindakan_dikonfirmasi": false,
+            "next_node": "SELESAI",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -9,
+              "minuteOffset": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "nama": "Ahmad Fauzi",
+      "tgl_lahir": "1978-11-05",
+      "jenis_kelamin": "L",
+      "telepon": "081234567803",
+      "alamat": "Jl. Gejayan No. 8, Sleman",
+      "keluhan": "Gigi depan atas berubah warna setelah terbentur.",
+      "gigi": "21",
+      "dokter": "drg.andi",
+      "terdaftar": {
+        "dayOffset": -37,
+        "minuteOffset": -20
+      },
+      "kasus": {
+        "siklus": 1,
+        "jalur": "sekali",
+        "current_node": "P07",
+        "kunjungan_ke": 2,
+        "kunjungan_terbuka": false,
+        "jadwal_kontrol": {
+          "dayOffset": 152
+        },
+        "status": "aktif",
+        "jumlah_langkah": 6,
+        "mulai": {
+          "dayOffset": -37,
+          "minuteOffset": -5
+        },
+        "selesai": null,
+        "riwayat": [
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 1,
+            "node_id": "P01",
+            "input": {
+              "hasil": "bersih"
+            },
+            "rule_id": "R01",
+            "tindakan_id": null,
+            "tindakan_dikonfirmasi": null,
+            "next_node": "P02",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -37,
+              "minuteOffset": 0
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 2,
+            "node_id": "P02",
+            "input": {
+              "hasil": "tidak_sakit"
+            },
+            "rule_id": "R03",
+            "tindakan_id": null,
+            "tindakan_dikonfirmasi": null,
+            "next_node": "P03",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -37,
+              "minuteOffset": 5
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 3,
+            "node_id": "P03",
+            "input": {
+              "hasil": "negatif"
+            },
+            "rule_id": "R05",
+            "tindakan_id": null,
+            "tindakan_dikonfirmasi": null,
+            "next_node": "P04",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -37,
+              "minuteOffset": 10
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 4,
+            "node_id": "P04",
+            "input": {
+              "perkusi": "negatif",
+              "palpasi": "negatif",
+              "mobilitas": "negatif"
+            },
+            "rule_id": "R07",
+            "tindakan_id": null,
+            "tindakan_dikonfirmasi": null,
+            "next_node": "P05",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -37,
+              "minuteOffset": 15
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 6,
+            "node_id": "P05",
+            "input": {
+              "jalur": "sekali",
+              "status": "selesai"
+            },
+            "rule_id": "R09",
+            "tindakan_id": null,
+            "tindakan_dikonfirmasi": null,
+            "next_node": "P06",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -37,
+              "minuteOffset": 20
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 2,
+            "perawatan_ke": 7,
+            "node_id": "P06",
+            "input": {
+              "hasil": "tidak_sakit"
+            },
+            "rule_id": "R11",
+            "tindakan_id": null,
+            "tindakan_dikonfirmasi": null,
+            "next_node": "P07",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -30,
+              "minuteOffset": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "nama": "Siti Rahmawati",
+      "tgl_lahir": "1985-08-23",
+      "jenis_kelamin": "P",
+      "telepon": "081234567802",
+      "alamat": "Jl. Malioboro No. 12, Yogyakarta",
+      "keluhan": "Gigi geraham kanan bawah sakit berdenyut.",
+      "gigi": "46",
+      "dokter": "drg.andi",
+      "terdaftar": {
+        "dayOffset": -10,
+        "minuteOffset": -20
+      },
+      "kasus": {
+        "siklus": 1,
+        "jalur": "multi",
+        "current_node": "P05",
+        "kunjungan_ke": 2,
+        "kunjungan_terbuka": false,
+        "jadwal_kontrol": null,
+        "status": "aktif",
+        "jumlah_langkah": 8,
+        "mulai": {
+          "dayOffset": -10,
+          "minuteOffset": -5
+        },
+        "selesai": null,
+        "riwayat": [
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 1,
+            "node_id": "P01",
+            "input": {
+              "hasil": "bersih"
+            },
+            "rule_id": "R01",
+            "tindakan_id": null,
+            "tindakan_dikonfirmasi": null,
+            "next_node": "P02",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -10,
+              "minuteOffset": 0
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 2,
+            "node_id": "P02",
+            "input": {
+              "hasil": "sakit"
+            },
+            "rule_id": "R04",
+            "tindakan_id": "T02",
+            "tindakan_dikonfirmasi": true,
+            "next_node": "P02",
+            "catatan": "Nyeri spontan sejak tiga hari lalu.",
+            "waktu": {
+              "dayOffset": -10,
+              "minuteOffset": 5
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 2,
+            "node_id": "P02",
+            "input": {
+              "hasil": "tidak_sakit"
+            },
+            "rule_id": "R03",
+            "tindakan_id": null,
+            "tindakan_dikonfirmasi": null,
+            "next_node": "P03",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -10,
+              "minuteOffset": 10
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 3,
+            "node_id": "P03",
+            "input": {
+              "hasil": "positif"
+            },
+            "rule_id": "R06",
+            "tindakan_id": "T03",
+            "tindakan_dikonfirmasi": true,
+            "next_node": "P03",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -10,
+              "minuteOffset": 15
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 3,
+            "node_id": "P03",
+            "input": {
+              "hasil": "negatif"
+            },
+            "rule_id": "R05",
+            "tindakan_id": null,
+            "tindakan_dikonfirmasi": null,
+            "next_node": "P04",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -10,
+              "minuteOffset": 20
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 4,
+            "node_id": "P04",
+            "input": {
+              "perkusi": "negatif",
+              "palpasi": "negatif",
+              "mobilitas": "negatif"
+            },
+            "rule_id": "R07",
+            "tindakan_id": null,
+            "tindakan_dikonfirmasi": null,
+            "next_node": "P05",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -10,
+              "minuteOffset": 25
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 1,
+            "perawatan_ke": 5,
+            "node_id": "P05",
+            "input": {
+              "jalur": "multi",
+              "status": "belum_selesai"
+            },
+            "rule_id": "R10",
+            "tindakan_id": "T04",
+            "tindakan_dikonfirmasi": true,
+            "next_node": "P05",
+            "catatan": "Saluran akar sempit, pengisian dilanjutkan kunjungan berikutnya.",
+            "waktu": {
+              "dayOffset": -10,
+              "minuteOffset": 30
+            }
+          },
+          {
+            "siklus": 1,
+            "kunjungan_ke": 2,
+            "perawatan_ke": 5,
+            "node_id": "P05",
+            "input": {
+              "jalur": "multi",
+              "status": "belum_selesai"
+            },
+            "rule_id": "R10",
+            "tindakan_id": "T04",
+            "tindakan_dikonfirmasi": true,
+            "next_node": "P05",
+            "catatan": null,
+            "waktu": {
+              "dayOffset": -3,
+              "minuteOffset": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "nama": "Budi Santoso",
+      "tgl_lahir": "1990-04-12",
+      "jenis_kelamin": "L",
+      "telepon": "081234567801",
+      "alamat": "Jl. Kaliurang Km 5, Sleman",
+      "keluhan": "Gigi geraham kiri bawah berlubang dan ngilu saat minum dingin.",
+      "gigi": "36",
+      "dokter": "drg.andi",
+      "terdaftar": {
+        "dayOffset": 0,
+        "minuteOffset": -45
+      },
+      "kasus": null
+    }
+  ]
+}

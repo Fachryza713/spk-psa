@@ -46,6 +46,22 @@ npx supabase test db --remote --yes   # test pgTAP di project yang di-link; semu
 
 Supabase CLI v3 memakai `--remote` untuk project yang di-link (dulu `--linked`).
 
+## Data demo
+
+```bash
+npm run seed            # hapus SEMUA data dan user Auth, lalu isi 4 akun demo + 5 pasien
+npm run seed:generate   # bangun ulang supabase/functions/_shared/seed-data.json dari mesin inferensi
+```
+
+`npm run seed` membutuhkan `SUPABASE_SERVICE_ROLE_KEY` di `.env.local` dan aman dijalankan berulang. Riwayat pasien demo dibentuk dengan menjalankan `evaluate()`, jadi jalankan `npm run seed:generate` setiap kali aturan atau skenario seed berubah. Test `scripts/seed-builder.test.ts` gagal jika `seed-data.json` belum diperbarui.
+
+| Username      | Password    | Peran           |
+| ------------- | ----------- | --------------- |
+| `admin`       | `admin123`  | Admin           |
+| `resepsionis` | `resep123`  | Resepsionis     |
+| `drg.andi`    | `dokter123` | Dokter gigi PSA |
+| `drg.sinta`   | `dokter123` | Dokter gigi PSA |
+
 ## Menjalankan
 
 ```bash
@@ -64,7 +80,8 @@ Buka http://localhost:5173. Halaman sementara menampilkan "SPK PSA — setup OK"
 | `npm run format`                      | Prettier                                                           |
 | `npm run typecheck`                   | `tsc -b`                                                           |
 | `npm run db:types`                    | Membuat `src/types/database.ts` dari project Supabase yang di-link |
-| `npm run seed`                        | Mengisi data demo (dibuat di prompt 04)                            |
+| `npm run seed`                        | Mengisi ulang data demo (hapus semua data dan user Auth)           |
+| `npm run seed:generate`               | Membangun ulang `seed-data.json` dari mesin inferensi              |
 
 ## Dokumen
 
