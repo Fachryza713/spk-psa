@@ -222,6 +222,7 @@ Sebuah fitur dianggap selesai jika:
 - Membuat rekomendasi tanpa menampilkan aturan yang terpicu.
 - Mengizinkan dokter melompati tahap atau mengedit riwayat.
 - Menyebut aplikasi ini aman untuk pemakaian klinis di teks mana pun.
+- Meng-commit atau mem-push rahasia: `.env`, `.env.local`, file `.env.*` selain `.env.example`, API key, service role key, token, password asli, atau kredensial lain. Sebelum commit, periksa `git status` dan `git diff --cached`; kalau ada rahasia yang ikut, keluarkan dari staging dan tambahkan polanya ke `.gitignore`. Kunci hanya ditulis di `.env.local`, contoh nilainya kosong di `.env.example`.
 
 ## 12. Keputusan
 

@@ -9,8 +9,22 @@ coverage
 
 # Environment (berisi kunci). Hanya .env.example yang di-commit.
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Kunci, sertifikat, dan kredensial
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+service-account*.json
+
+# Pengaturan lokal agent (bisa berisi token)
+.claude/settings.local.json
 
 # Supabase CLI
 supabase/.temp
