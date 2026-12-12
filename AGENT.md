@@ -67,6 +67,7 @@ src/
   features/
     auth/                     # AuthProvider + useAuth, akses.ts (route → peran, ?redirect), akun-demo.ts
     admin/                    # TambahUserSheet, ResetDemoDialog, kunci query daftar user
+    resepsionis/              # skema-pasien (zod V-01..V-09), PetaGigi, PindahDokterDialog, kunci query
   knowledge/
     psa-tree.ts               # basis pengetahuan: node P, tindakan T, aturan R (SATU-SATUNYA sumber)
     perawatan-map.ts          # mapping node → perawatan ke-1..8 (asumsi A2)
@@ -304,3 +305,15 @@ Catat di sini keputusan yang diambil saat implementasi, satu baris per keputusan
 - 2026-12-12 — `Dialog` diberi prop `icon` (lingkaran 40 px `danger-soft`/`info-soft`) dan `confirmIcon`, dan deskripsinya `ink-muted` dengan jarak 16 px — mengikuti Figma `7:588`, `7:694`, `20:7875`; dialog Keluar ikut berubah warna deskripsinya.
 - 2026-12-12 — `RadioCardGroup` diberi prop `error` dan tanda `*` untuk `required` — Figma `25:20366` menampilkan error "Pilih peran user." di bawah kartu, dengan gaya sama dengan `Field`.
 - 2026-12-12 — Reset data demo menghapus semua user Auth termasuk admin yang sedang login, lalu frontend menjalankan `signOut({ scope: 'local' })` dan mengosongkan cache query sebelum ke `/login` — sesi lama tidak berlaku lagi setelah user dibuat ulang.
+- 2026-12-12 — Cari, filter dokter, dan filter status Data pasien dijalankan di query Supabase (`or(nama.ilike,no_rm.ilike)`, `eq`), bukan di klien. `%`, `_`, dan `\` di kata kunci di-escape dan `*` dibuang (PostgREST membacanya sebagai `%`); nilainya dibungkus tanda kutip supaya koma aman. Total untuk subjudul "dari N pasien" diambil dengan query `count` terpisah (`head: true`).
+- 2026-12-12 — Data pasien resepsionis hanya memilih kolom pasien dari `v_pasien` (no. RM, nama, umur, JK, gigi, dokter, status, terdaftar), tanpa kolom kasus dan langkah terakhir — resepsionis tidak menampilkan data perawatan (prompt 07).
+- 2026-12-12 — Kartu dokter di form pendaftaran menghitung "pasien aktif" sebagai status ≠ berhasil (pasien gagal ikut dihitung) — sama dengan kolom "Pasien aktif" Manajemen user (FSD §4.1), satu fungsi hitung di `src/lib/db/users.ts`.
+- 2026-12-12 — Penolakan insert pasien dipetakan ke field: check constraint `pasien_<kolom>_check` (23514) → pesan validasi kolom itu; RLS atau foreign key dokter (42501, 23503) → MSG-27 di Dokter tujuan dan daftar dokter dimuat ulang — RLS `pasien_insert` menolak dokter yang sudah dihapus atau bukan dokter.
+- 2026-12-12 — V-07 di form memakai tanggal perangkat; check database memakai `Asia/Jakarta`. Jika berbeda, penolakan database tampil dengan MSG-22 yang sama.
+- 2026-12-12 — Peta gigi FDI dari Figma `8:907` dibuat (gigi tetap 11–48, sudut pandang dokter). Tombolnya `tabIndex=-1`: hanya jalan pintas mouse, kolom teks tetap menjadi jalur keyboard dan menerima gigi susu 51–85.
+- 2026-12-12 — Kolom Terdaftar menampilkan "Hari ini" atau tanggal singkat ("27 Nov 2026") seperti Figma `8:645`, bukan "10 hr" seperti wireframe §A6.3 — Figma lebih tinggi otoritasnya untuk tampilan.
+- 2026-12-12 — Subjudul Data pasien: "{n} pasien terdaftar"; hanya cari → "{n} hasil untuk “q” dari {total} pasien" (Figma `25:16989`); ada filter dokter/status → "{n} dari {total} pasien · filter {dokter, status, pencarian} aktif" (Figma `25:17197` hanya memberi contoh dokter). Tombol "Hapus filter" tampil jika filter dokter atau status aktif.
+- 2026-12-12 — Keadaan kosong Data pasien ada tiga: belum ada pasien (tombol Daftarkan pasien), hanya cari (Figma `25:16989`: "Hapus pencarian" + "Daftarkan pasien"), dan filter lain (§B11.2: "Tidak ada pasien yang cocok dengan pencarian." + "Hapus filter").
+- 2026-12-12 — Baris pasien baru disorot 2 detik setelah pendaftaran (Figma `20:8452`) lewat `location.state.sorotId`; state riwayat langsung dihapus supaya refresh tidak menyorot lagi.
+- 2026-12-12 — `Banner` diberi `size="sm"` (Label 13 px, ikon 18 px) untuk catatan MSG-30 di dialog Pindahkan dokter (Figma `8:1321`); label status pindah ke `src/components/ui/status-label.ts` supaya filter Status dan `StatusBadge` memakai teks yang sama.
+- 2026-12-12 — Uji pgTAP pindah dokter ditambahkan (`supabase/tests/database/01_rls_rpc.test.sql`, rencana 32): UPDATE `dokter_id` langsung ditolak, RPC memindahkan dan mencatat `log_pindah_dokter`, pasien dan riwayatnya pindah ke data dokter tujuan.

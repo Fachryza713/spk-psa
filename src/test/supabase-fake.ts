@@ -3,9 +3,10 @@
 //   vi.mock('@/lib/supabase', () => import('@/test/supabase-fake'));
 //
 // Meniru bagian supabase-js yang dipakai aplikasi: Auth (sesi, login, logout, event perubahan
-// sesi), query sederhana (select, eq, is, order, maybeSingle, single), dan Edge Function
-// (functions.invoke, isinya diatur test lewat `fungsi`). RLS v_pasien ditiru: dokter hanya
-// melihat pasiennya sendiri.
+// sesi), query sederhana (select dengan count/head, eq, is, or dengan ilike, order,
+// maybeSingle, single), insert dan rpc (hasilnya diatur test lewat `penulis` dan `prosedur`),
+// dan Edge Function (functions.invoke, isinya diatur test lewat `fungsi`). RLS v_pasien ditiru:
+// dokter hanya melihat pasiennya sendiri.
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import type { Role } from '@/types/role';
 
@@ -26,6 +27,25 @@ export type FungsiFake = (
 
 const FUNGSI_BAWAAN: FungsiFake = () => ({ status: 200, body: {} });
 
+type ErrorFake = {
+  message: string;
+  code?: string;
+  hint?: string;
+  status?: number;
+  name?: string;
+};
+
+/** Hasil insert palsu: baris yang tersimpan, atau error Postgres. */
+export type PenulisFake = (
+  table: string,
+  row: Row,
+) => { data: Row | null; error: ErrorFake | null };
+
+/** Hasil rpc palsu. */
+export type ProsedurFake = (nama: string, args: Row) => { data: unknown; error: ErrorFake | null };
+
+const PROSEDUR_BAWAAN: ProsedurFake = () => ({ data: null, error: null });
+
 interface AkunFake {
   id: string;
   email: string;
@@ -34,7 +54,8 @@ interface AkunFake {
 
 interface Hasil<T> {
   data: T;
-  error: { message: string; code?: string; status?: number; name?: string } | null;
+  error: ErrorFake | null;
+  count?: number | null;
 }
 
 const ERROR_KREDENSIAL = {
@@ -46,12 +67,77 @@ const ERROR_KREDENSIAL = {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** Pisahkan isi `or(...)` PostgREST di koma yang tidak berada di dalam tanda kutip. */
+function pisahOr(expr: string): string[] {
+  const bagian: string[] = [];
+  let sekarang = '';
+  let kutip = false;
+  for (let i = 0; i < expr.length; i += 1) {
+    const c = expr[i];
+    if (c === '\\' && kutip) {
+      sekarang += c + (expr[i + 1] ?? '');
+      i += 1;
+    } else if (c === '"') {
+      kutip = !kutip;
+      sekarang += c;
+    } else if (c === ',' && !kutip) {
+      bagian.push(sekarang);
+      sekarang = '';
+    } else {
+      sekarang += c;
+    }
+  }
+  bagian.push(sekarang);
+  return bagian;
+}
+
+/** Pola `ilike` (sudah tanpa kutip PostgREST) → RegExp, dengan `\\` sebagai escape. */
+function polaKeRegex(pola: string): RegExp {
+  let re = '';
+  for (let i = 0; i < pola.length; i += 1) {
+    const c = pola[i] ?? '';
+    if (c === '\\') {
+      re += (pola[i + 1] ?? '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      i += 1;
+    } else if (c === '%') re += '.*';
+    else if (c === '_') re += '.';
+    else re += c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+  return new RegExp(`^${re}$`, 'is');
+}
+
+/** Satu kondisi `kolom.ilike.nilai` dari filter `or`. Operator lain belum ditiru. */
+function kondisiOr(teks: string): (r: Row) => boolean {
+  const m = /^([a-z_]+)\.ilike\.(.*)$/s.exec(teks);
+  if (!m) throw new Error(`fake: kondisi or belum didukung: ${teks}`);
+  const [, kolom = '', mentah = ''] = m;
+  const nilai = mentah.startsWith('"') ? mentah.slice(1, -1).replace(/\\(.)/g, '$1') : mentah;
+  const re = polaKeRegex(nilai);
+  return (r) => re.test(String(r[kolom] ?? ''));
+}
+
 class QueryFake implements PromiseLike<Hasil<Row[]>> {
   private error: Hasil<null>['error'] = null;
+  private head = false;
 
-  constructor(private rows: Row[]) {}
+  constructor(
+    private rows: Row[],
+    private readonly tulis?: (row: Row) => Hasil<Row | null>,
+  ) {}
 
-  select(): this {
+  select(_kolom?: string, opsi?: { count?: string; head?: boolean }): this {
+    this.head = opsi?.head ?? false;
+    return this;
+  }
+
+  insert(row: Row): InsertFake {
+    if (!this.tulis) throw new Error('fake: insert tidak didukung');
+    return new InsertFake(() => this.tulis!(row));
+  }
+
+  or(expr: string): this {
+    const kondisi = pisahOr(expr).map(kondisiOr);
+    this.rows = this.rows.filter((r) => kondisi.some((k) => k(r)));
     return this;
   }
 
@@ -72,7 +158,11 @@ class QueryFake implements PromiseLike<Hasil<Row[]>> {
     return this;
   }
 
-  order(): this {
+  order(kolom: string, opsi?: { ascending?: boolean }): this {
+    const arah = opsi?.ascending === false ? -1 : 1;
+    this.rows = [...this.rows].sort(
+      (a, b) => String(a[kolom] ?? '').localeCompare(String(b[kolom] ?? '')) * arah,
+    );
     return this;
   }
 
@@ -97,8 +187,21 @@ class QueryFake implements PromiseLike<Hasil<Row[]>> {
   ): PromiseLike<A | B> {
     const hasil: Hasil<Row[]> = this.error
       ? { data: [], error: this.error }
-      : { data: this.rows, error: null };
+      : { data: this.head ? (null as unknown as Row[]) : this.rows, error: null };
+    hasil.count = this.error ? null : this.rows.length;
     return Promise.resolve(hasil).then(onfulfilled, onrejected);
+  }
+}
+
+class InsertFake {
+  constructor(private readonly jalankan: () => Hasil<Row | null>) {}
+
+  select(): this {
+    return this;
+  }
+
+  single(): Promise<Hasil<Row | null>> {
+    return Promise.resolve(this.jalankan());
   }
 }
 
@@ -117,6 +220,14 @@ class SupabaseFake {
   fungsi: FungsiFake = FUNGSI_BAWAAN;
   /** Setiap panggilan functions.invoke, untuk diperiksa test. */
   readonly invokeCalls: { nama: string; method: string; body: unknown }[] = [];
+  /** Hasil insert. Default: baris disimpan di tabel dengan id baru. */
+  penulis: PenulisFake = (table, row) => this.simpanBaris(table, row);
+  /** Setiap insert, untuk diperiksa test. */
+  readonly insertCalls: { table: string; row: Row }[] = [];
+  /** Hasil rpc. Default: sukses tanpa data. */
+  prosedur: ProsedurFake = PROSEDUR_BAWAAN;
+  /** Setiap panggilan rpc, untuk diperiksa test. */
+  readonly rpcCalls: { nama: string; args: Row }[] = [];
 
   reset(): void {
     this.akun = [];
@@ -128,6 +239,17 @@ class SupabaseFake {
     this.jaringanPutus = false;
     this.fungsi = FUNGSI_BAWAAN;
     this.invokeCalls.length = 0;
+    this.penulis = (table, row) => this.simpanBaris(table, row);
+    this.insertCalls.length = 0;
+    this.prosedur = PROSEDUR_BAWAAN;
+    this.rpcCalls.length = 0;
+  }
+
+  /** Simpan baris baru di tabel fake dengan id acak. */
+  simpanBaris(table: string, row: Row): { data: Row; error: null } {
+    const baru = { id: crypto.randomUUID(), ...row };
+    this.isi(table, [baru]);
+    return { data: baru, error: null };
   }
 
   /** Baris tabel di fake, untuk diubah test (misal profil yang dihapus). */
@@ -261,13 +383,20 @@ class SupabaseFake {
         };
       },
     },
+    rpc: (nama: string, args: Row) => {
+      this.rpcCalls.push({ nama, args });
+      return Promise.resolve(this.prosedur(nama, args));
+    },
     from: (table: string) => {
       let rows = [...(this.tables[table] ?? [])];
       if (!this.session) rows = [];
       if (table === 'v_pasien' && this.peranSaatIni() === 'dokter') {
         rows = rows.filter((r) => r.dokter_id === this.session?.user.id);
       }
-      return new QueryFake(rows);
+      return new QueryFake(rows, (row) => {
+        this.insertCalls.push({ table, row });
+        return this.penulis(table, row);
+      });
     },
   };
 }

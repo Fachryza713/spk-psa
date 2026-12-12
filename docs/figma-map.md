@@ -467,3 +467,36 @@ Kuota Figma MCP sudah tersedia lagi. Yang terbaca dengan `get_design_context` (k
 | Sidebar `7:254` punya label seksi "MENU" / "DATA DEMO", subjudul merek, dan kartu user di bawah | Sidebar prompt 01 tanpa itu | Di luar cakupan prompt 06; sidebar dibangun di prompt 01. Samakan di prompt penyempurnaan tampilan. |
 | Deskripsi dialog `ink-muted` | `Dialog` diubah ke `ink-muted` | Semua frame dialog Figma memakai warna ini; dialog Keluar ikut berubah. |
 
+## Hasil prompt 07
+
+Tanggal 2026-12-12. Data pasien, Daftarkan pasien, dan dialog Pindahkan dokter (resepsionis).
+
+### Sumber Figma
+
+Dibaca dengan `get_design_context` (kode acuan + screenshot): `8:645` Data pasien, `8:907` Daftarkan pasien, `8:1171` dialog Pindahkan dokter. Screenshot saja: `25:20658` semua kolom error, `25:16989` pencarian kosong, `25:17197` filter drg. Sinta, `20:8089` dialog batal, `20:8452` setelah daftar.
+
+### Yang dibangun dan sumbernya
+
+| Layar / elemen | Kode | Sumber tampilan |
+|---|---|---|
+| Baris filter: cari 360 px dengan ikon, select "Dokter: Semua" dan "Status: Semua" 220 px; kontrol yang aktif berbingkai `primary`; ghost "Hapus filter" | `src/routes/resepsionis/Pasien.tsx` | `8:645`, `25:17197` |
+| Tabel: No. RM mono 150, Nama (Body Strong + Caption "36 th · Laki-laki"), Gigi 72, Dokter 190, Status `StatusBadge` 180, Terdaftar 120 `ink-muted`, Aksi 140 ghost sm "Pindahkan" (`ArrowLeftRight`) | `Pasien.tsx` | `8:645` |
+| Subjudul jumlah ("5 pasien terdaftar", "2 dari 5 pasien · filter dokter aktif", "0 hasil untuk “Joko” dari 5 pasien") | `Pasien.tsx` | `8:645`, `25:17197`, `25:16989` |
+| Kosong karena pencarian: ikon cari, judul dengan kata kunci, "Hapus pencarian" + "Daftarkan pasien" | `Pasien.tsx` + `EmptyState` | `25:16989` |
+| Baris pasien baru disorot `primary-soft`, toast MSG-28 | `Pasien.tsx` | `20:8452` |
+| Form: tombol ghost "← Data pasien", judul + subjudul, dua `Card` (Identitas | Perawatan) berjarak 24 px, tombol Batal + "Daftarkan pasien" di kanan bawah | `src/routes/resepsionis/PasienBaru.tsx` | `8:907` |
+| Tanggal lahir + No. telepon sebaris; umur ("30 th") sebagai helper tanggal lahir; helper "Contoh: 081234567890" | `PasienBaru.tsx` | `8:907` |
+| Jenis kelamin dan Dokter tujuan: `RadioCard` mendatar; kartu dokter dengan "{n} pasien aktif" | `PasienBaru.tsx` | `8:907` |
+| Peta gigi FDI: kotak 26 px, garis tengah `border-strong`, latar `surface-muted` | `src/features/resepsionis/PetaGigi.tsx` | `8:1072` |
+| Dialog batal MSG-29: ikon `CircleAlert` `danger-soft`, "Kembali ke form" + danger "Batalkan" | `PasienBaru.tsx` + `Dialog` | `20:8089` |
+| Dialog Pindahkan dokter 560 px: info No. RM / Gigi / Dokter sekarang di kotak `surface-muted`, select Dokter tujuan, banner info MSG-30, Batal + "Pindahkan" | `src/features/resepsionis/PindahDokterDialog.tsx` | `8:1171` |
+
+### Perbedaan yang sengaja dipertahankan
+
+| Figma | Kode | Alasan |
+|---|---|---|
+| Sidebar dengan seksi "MENU", subjudul merek, kartu user | Sidebar prompt 01 | Sama dengan catatan prompt 06. |
+| Ikon kalender di kanan kolom tanggal lahir | Ikon bawaan `<input type="date">` | Pemilih tanggal native lebih aksesibel; ikon browser sudah ada. |
+| Keterangan kartu dokter Caption 12 px | `RadioCard` hint Label 13 px | Komponen prompt 01 dipakai juga oleh kartu peran dan pemeriksaan. |
+| Di `25:20658`, kartu jenis kelamin dan dokter tidak selebar kolom | Kartu tetap selebar kolom | Frame error tampaknya hanya mengecil karena teks error; `8:907` memakai lebar penuh. |
+

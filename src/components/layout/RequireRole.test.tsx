@@ -1,19 +1,18 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ID_PASIEN, isiPasienDemo } from '@/test/pasien-demo';
 import { idDemo, renderApp, siapkanAkunDemo } from '@/test/render-app';
 import { supabaseFake } from '@/test/supabase-fake';
 
 vi.mock('@/lib/supabase', () => import('@/test/supabase-fake'));
 
-const ID_SITI = '11111111-1111-4111-8111-111111111111';
-const ID_DEWI = '22222222-2222-4222-8222-222222222222';
+// Siti pasien drg.andi, Dewi pasien drg.sinta (FSD §10.7).
+const ID_SITI = ID_PASIEN.siti;
+const ID_DEWI = ID_PASIEN.dewi;
 
 beforeEach(() => {
   siapkanAkunDemo();
-  supabaseFake.isi('v_pasien', [
-    { id: ID_SITI, nama: 'Siti Rahmawati', dokter_id: idDemo('drg.andi') },
-    { id: ID_DEWI, nama: 'Dewi Lestari', dokter_id: idDemo('drg.sinta') },
-  ]);
+  isiPasienDemo();
 });
 
 describe('RequireRole (FSD §2.1)', () => {

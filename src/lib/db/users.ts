@@ -23,15 +23,15 @@ export function urutkanUser<T extends Pick<User, 'role' | 'nama'>>(users: readon
   );
 }
 
-/** User aktif beserta jumlah pasiennya (admin, FSD §4.1). Status pasien dari v_pasien. */
-export async function listUsersDenganPasien(): Promise<UserDenganPasien[]> {
-  const [users, pasien] = await Promise.all([
-    listUsers(),
-    supabase
-      .from('v_pasien')
-      .select('dokter_id, status')
-      .then((respons) => ambilData(respons)),
-  ]);
+/** Dokter beserta jumlah pasien aktifnya (kartu dokter tujuan, FSD §5.2). */
+export interface DokterDenganPasien extends User {
+  /** Pasien dengan status ≠ berhasil, sama dengan kolom "Pasien aktif" FSD §4.1. */
+  pasienAktif: number;
+}
+
+/** Jumlah pasien per dokter dari v_pasien: semua status dan yang masih aktif (≠ berhasil). */
+async function hitungPasienPerDokter() {
+  const pasien = ambilData(await supabase.from('v_pasien').select('dokter_id, status'));
   const aktif = new Map<string, number>();
   const semua = new Map<string, number>();
   for (const p of pasien) {
@@ -39,6 +39,12 @@ export async function listUsersDenganPasien(): Promise<UserDenganPasien[]> {
     semua.set(p.dokter_id, (semua.get(p.dokter_id) ?? 0) + 1);
     if (p.status !== 'berhasil') aktif.set(p.dokter_id, (aktif.get(p.dokter_id) ?? 0) + 1);
   }
+  return { aktif, semua };
+}
+
+/** User aktif beserta jumlah pasiennya (admin, FSD §4.1). Status pasien dari v_pasien. */
+export async function listUsersDenganPasien(): Promise<UserDenganPasien[]> {
+  const [users, { aktif, semua }] = await Promise.all([listUsers(), hitungPasienPerDokter()]);
   return urutkanUser(
     users.map((u) => ({
       ...u,
@@ -46,6 +52,12 @@ export async function listUsersDenganPasien(): Promise<UserDenganPasien[]> {
       jumlahPasien: semua.get(u.id) ?? 0,
     })),
   );
+}
+
+/** Dokter aktif, urut nama, beserta jumlah pasien aktifnya (FSD §5.2). */
+export async function listDokterDenganPasien(): Promise<DokterDenganPasien[]> {
+  const [dokter, { aktif }] = await Promise.all([listDokter(), hitungPasienPerDokter()]);
+  return dokter.map((d) => ({ ...d, pasienAktif: aktif.get(d.id) ?? 0 }));
 }
 
 /** User aktif (belum dihapus), urut nama. */

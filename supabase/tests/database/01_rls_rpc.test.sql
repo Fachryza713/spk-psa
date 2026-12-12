@@ -24,7 +24,7 @@ select set_config(
   true
 );
 
-select plan(24);
+select plan(32);
 
 -- ---------------------------------------------------------------------------
 -- Data uji (sebagai pemilik tabel, melewati RLS)
@@ -258,6 +258,78 @@ select throws_ok(
        '{"current_node":"P02"}') $$,
   '42501', null,
   'resepsionis tidak bisa memanggil simpan_langkah'
+);
+
+-- ---------------------------------------------------------------------------
+-- Pindah dokter (FSD §5.3, BR-06, PRD §12 kriteria 4). Masih sebagai resepsionis.
+-- Pasien Uji Satu sudah punya kasus dan satu entri riwayat dari dokter A.
+-- ---------------------------------------------------------------------------
+
+select throws_ok(
+  $$ update public.pasien set dokter_id = '00000000-0000-4000-a000-0000000000c2'
+     where nama = 'Pasien Uji Satu' $$,
+  '42501', null,
+  'resepsionis tidak bisa mengubah pasien.dokter_id langsung'
+);
+
+select lives_ok(
+  $$ select public.pindah_dokter(
+       (select id from public.pasien where nama = 'Pasien Uji Satu'),
+       '00000000-0000-4000-a000-0000000000c2') $$,
+  'resepsionis bisa memindahkan pasien yang sedang dirawat (BR-06)'
+);
+
+select throws_ok(
+  $$ select public.pindah_dokter(
+       (select id from public.pasien where nama = 'Pasien Uji Satu'),
+       '00000000-0000-4000-a000-0000000000c2') $$,
+  'P0001', 'Pasien sudah ditangani dokter ini. Pilih dokter lain.',
+  'pindah ke dokter yang sama ditolak'
+);
+
+select is(
+  (select dokter_id from public.pasien where nama = 'Pasien Uji Satu'),
+  '00000000-0000-4000-a000-0000000000c2'::uuid,
+  'pindah_dokter mengganti dokter pasien'
+);
+
+select is(
+  (select count(*) from public.log_pindah_dokter l
+   join public.pasien p on p.id = l.pasien_id
+   where p.nama = 'Pasien Uji Satu'
+     and l.dari_dokter_id = '00000000-0000-4000-a000-0000000000c1'
+     and l.ke_dokter_id = '00000000-0000-4000-a000-0000000000c2'
+     and l.oleh_user_id = '00000000-0000-4000-a000-0000000000b1'),
+  1::bigint,
+  'pindah_dokter mencatat log_pindah_dokter (dari, ke, oleh)'
+);
+
+-- Dokter B sekarang memegang kedua pasien uji, termasuk riwayatnya.
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-a000-0000000000c2","role":"authenticated"}', true);
+
+select is(
+  (select count(*) from public.v_pasien where nama like 'Pasien Uji%'),
+  2::bigint,
+  'setelah pindah, pasien muncul di data dokter tujuan'
+);
+
+select ok(
+  (select count(*) > 0
+          and bool_and(r.dokter_id = '00000000-0000-4000-a000-0000000000c1')
+   from public.riwayat_entry r
+   join public.pasien p on p.id = r.pasien_id
+   where p.nama = 'Pasien Uji Satu'),
+  'riwayat ikut pindah: dokter tujuan membacanya, pembuat entri tetap dokter A'
+);
+
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-a000-0000000000c1","role":"authenticated"}', true);
+
+select is(
+  (select count(*) from public.v_pasien where nama like 'Pasien Uji%'),
+  0::bigint,
+  'setelah pindah, pasien tidak lagi muncul di data dokter asal'
 );
 
 set local role postgres;

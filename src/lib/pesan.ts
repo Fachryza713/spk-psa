@@ -10,6 +10,21 @@ export const MSG_05 = 'Anda sudah keluar.';
 export const MSG_06 = 'Halaman ini tidak tersedia untuk peran Anda.';
 export const MSG_40 = 'Pasien tidak ditemukan.';
 
+// Modul Manajemen pasien (FSD §5).
+export const MSG_22 = 'Tanggal lahir wajib diisi dan tidak boleh di masa depan.';
+export const MSG_23 = 'Pilih jenis kelamin.';
+export const MSG_24 = 'Nomor telepon tidak valid. Contoh: 081234567890.';
+export const msg25 = (max: number) => `Teks terlalu panjang (maksimal ${max} karakter).`;
+export const MSG_26 = 'Nomor gigi wajib diisi dengan notasi FDI, contoh 36.';
+export const MSG_27 = 'Pilih dokter tujuan.';
+export const msg28 = (nama: string, noRM: string) =>
+  `Pasien ${nama} terdaftar dengan nomor ${noRM}.`;
+/** Dialog batal pendaftaran: judul dan isi (MSG-29). */
+export const MSG_29_JUDUL = 'Batalkan pendaftaran?';
+export const MSG_29_ISI = 'Data yang sudah diisi tidak disimpan.';
+export const MSG_30 = 'Seluruh riwayat perawatan ikut dipindahkan ke dokter tujuan.';
+export const msg31 = (nama: string, dokter: string) => `${nama} dipindahkan ke ${dokter}.`;
+
 // MSG-10..21 (modul Manajemen user) dipakai juga oleh Edge Function, jadi sumbernya di
 // supabase/functions/_shared/pesan.ts.
 export * from '@shared/pesan';

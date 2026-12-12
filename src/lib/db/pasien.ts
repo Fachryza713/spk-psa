@@ -1,6 +1,8 @@
 // Akses data pasien. Baris yang terlihat dibatasi RLS sesuai peran (supabase/migrations/0003_rls.sql).
+import { MSG_10, MSG_22, MSG_24, msg25, MSG_26, MSG_27 } from '@/lib/pesan';
+import { AppError, toAppError } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
-import type { Pasien, PasienBaru, PasienView } from '@/types';
+import type { Pasien, PasienBaru, PasienView, StatusPasien } from '@/types';
 import type { TablesInsert } from '@/types/database';
 import { ambilData } from './respons';
 
@@ -27,6 +29,112 @@ export async function getPasien(id: string): Promise<PasienView | null> {
   return row as PasienView | null;
 }
 
+// ---------------------------------------------------------------------------
+// Data pasien resepsionis (FSD §5.1)
+// ---------------------------------------------------------------------------
+
+/** Kolom tabel Data pasien. Kolom kasus dan riwayat tidak diambil: bukan urusan resepsionis. */
+const KOLOM_DAFTAR =
+  'id, no_rm, nama, umur, jenis_kelamin, gigi, dokter_id, dokter_nama, status, created_at';
+
+export type PasienRingkas = Pick<
+  PasienView,
+  | 'id'
+  | 'no_rm'
+  | 'nama'
+  | 'umur'
+  | 'jenis_kelamin'
+  | 'gigi'
+  | 'dokter_id'
+  | 'dokter_nama'
+  | 'status'
+  | 'created_at'
+>;
+
+/** Filter Data pasien, digabung dengan AND (FSD §5.1). Nilai kosong berarti "Semua". */
+export interface FilterPasien {
+  q?: string;
+  dokter?: string;
+  status?: StatusPasien;
+}
+
+/**
+ * Nilai pola `ilike` untuk filter `or` PostgREST: `%teks%`, dengan `%`, `_`, dan `\` di teks
+ * di-escape (cocok apa adanya), lalu dibungkus tanda kutip supaya koma dan kurung aman.
+ * `*` dibuang karena PostgREST membacanya sebagai `%`.
+ */
+export function polaCari(q: string): string {
+  const like = q.replace(/\*/g, '').replace(/[\\%_]/g, (c) => `\\${c}`);
+  const kutip = `%${like}%`.replace(/[\\"]/g, (c) => `\\${c}`);
+  return `"${kutip}"`;
+}
+
+/** Data pasien untuk resepsionis, terdaftar terbaru di atas. Filter dijalankan di database. */
+export async function listDataPasien(filter: FilterPasien = {}): Promise<PasienRingkas[]> {
+  let query = supabase.from('v_pasien').select(KOLOM_DAFTAR);
+  const q = filter.q?.trim();
+  if (q) {
+    const pola = polaCari(q);
+    query = query.or(`nama.ilike.${pola},no_rm.ilike.${pola}`);
+  }
+  if (filter.dokter) query = query.eq('dokter_id', filter.dokter);
+  if (filter.status) query = query.eq('status', filter.status);
+  const rows = ambilData(await query.order('created_at', { ascending: false }));
+  return rows as PasienRingkas[];
+}
+
+/** Jumlah semua pasien tanpa filter (subjudul "{n} dari {total} pasien"). */
+export async function hitungPasien(): Promise<number> {
+  const { count, error } = await supabase
+    .from('v_pasien')
+    .select('id', { count: 'exact', head: true });
+  if (error) throw toAppError(error);
+  return count ?? 0;
+}
+
+// ---------------------------------------------------------------------------
+// Pendaftaran (FSD §5.2) dan pindah dokter (FSD §5.3)
+// ---------------------------------------------------------------------------
+
+export type FieldPasien =
+  'nama' | 'tgl_lahir' | 'telepon' | 'alamat' | 'keluhan' | 'gigi' | 'dokter_id';
+
+/** Penolakan database yang bisa ditunjukkan di satu field form, dengan pesan FSD field itu. */
+export class PasienError extends AppError {
+  readonly field: FieldPasien;
+
+  constructor(field: FieldPasien, message: string, code?: string, cause?: unknown) {
+    super(message, code, { cause });
+    this.name = 'PasienError';
+    this.field = field;
+  }
+}
+
+/** Check constraint tabel pasien → field dan pesan yang sama dengan validasi form. */
+const PESAN_CONSTRAINT: Record<string, { field: FieldPasien; pesan: string }> = {
+  pasien_nama_check: { field: 'nama', pesan: MSG_10 },
+  pasien_tgl_lahir_check: { field: 'tgl_lahir', pesan: MSG_22 },
+  pasien_telepon_check: { field: 'telepon', pesan: MSG_24 },
+  pasien_alamat_check: { field: 'alamat', pesan: msg25(200) },
+  pasien_keluhan_check: { field: 'keluhan', pesan: msg25(300) },
+  pasien_gigi_check: { field: 'gigi', pesan: MSG_26 },
+};
+
+/** Ubah error insert pasien menjadi `PasienError` jika penyebabnya satu field. */
+export function errorDaftarPasien(error: { code?: string; message?: string }): AppError {
+  if (error.code === '23514') {
+    const constraint = /constraint "([^"]+)"/.exec(error.message ?? '')?.[1];
+    const target = constraint ? PESAN_CONSTRAINT[constraint] : undefined;
+    if (target) return new PasienError(target.field, target.pesan, error.code, error);
+  }
+  // RLS pasien_insert menolak dokter yang tidak ada, sudah dihapus, atau bukan dokter;
+  // foreign key menolak id yang tidak ada.
+  if (error.code === '42501' || error.code === '23503') {
+    return new PasienError('dokter_id', MSG_27, error.code, error);
+  }
+  return toAppError(error);
+}
+
 /**
  * Daftarkan pasien baru (resepsionis, FSD §5.2). Mengembalikan pasien dengan no_rm dari server.
  * id, no_rm, created_by, dan created_at diisi server; klien hanya boleh mengirim kolom di bawah.
@@ -43,13 +151,13 @@ export async function daftarPasien(input: PasienBaru): Promise<Pasien> {
     dokter_id: input.dokter_id,
   };
   // no_rm wajib di tipe Insert hasil generate, tetapi selalu diisi trigger set_no_rm.
-  return ambilData(
-    await supabase
-      .from('pasien')
-      .insert(row as TablesInsert<'pasien'>)
-      .select()
-      .single(),
-  );
+  const respons = await supabase
+    .from('pasien')
+    .insert(row as TablesInsert<'pasien'>)
+    .select()
+    .single();
+  if (respons.error) throw errorDaftarPasien(respons.error);
+  return respons.data;
 }
 
 /** Pindahkan pasien ke dokter lain (resepsionis, FSD §5.3). Riwayat tidak berubah. */
