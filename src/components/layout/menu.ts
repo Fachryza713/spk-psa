@@ -24,7 +24,7 @@ export const MENU_BY_ROLE: Record<Role, NavItemDef[]> = {
     { key: 'users', label: 'Manajemen user', icon: Users, to: '/admin/users' },
     { key: 'pohon', label: 'Pohon keputusan', icon: GitFork, to: '/pohon-keputusan' },
     { key: 'tentang', label: 'Tentang', icon: Info, to: '/tentang' },
-    // Aksi, bukan route: handler dialog reset diisi di prompt 06.
+    // Aksi, bukan route: membuka dialog Reset data demo (AppLayout, FSD §4.4).
     { key: 'reset-demo', label: 'Reset data demo', icon: RotateCcw },
   ],
   resepsionis: [

@@ -3,13 +3,28 @@
 //   vi.mock('@/lib/supabase', () => import('@/test/supabase-fake'));
 //
 // Meniru bagian supabase-js yang dipakai aplikasi: Auth (sesi, login, logout, event perubahan
-// sesi) dan query sederhana (select, eq, is, order, maybeSingle, single). RLS v_pasien ditiru:
-// dokter hanya melihat pasiennya sendiri.
+// sesi), query sederhana (select, eq, is, order, maybeSingle, single), dan Edge Function
+// (functions.invoke, isinya diatur test lewat `fungsi`). RLS v_pasien ditiru: dokter hanya
+// melihat pasiennya sendiri.
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import type { Role } from '@/types/role';
 
 type Row = Record<string, unknown>;
 type Listener = (event: AuthChangeEvent, session: Session | null) => void;
+
+/** Respons Edge Function palsu: status HTTP dan body JSON. */
+export interface ResponsFungsi {
+  status: number;
+  body: unknown;
+}
+
+export type FungsiFake = (
+  nama: string,
+  method: string,
+  body: unknown,
+) => ResponsFungsi | Promise<ResponsFungsi>;
+
+const FUNGSI_BAWAAN: FungsiFake = () => ({ status: 200, body: {} });
 
 interface AkunFake {
   id: string;
@@ -98,6 +113,10 @@ class SupabaseFake {
   signInCalls = 0;
   /** Simulasi jaringan putus saat login. */
   jaringanPutus = false;
+  /** Isi respons Edge Function. Default: 200 dengan body kosong. */
+  fungsi: FungsiFake = FUNGSI_BAWAAN;
+  /** Setiap panggilan functions.invoke, untuk diperiksa test. */
+  readonly invokeCalls: { nama: string; method: string; body: unknown }[] = [];
 
   reset(): void {
     this.akun = [];
@@ -107,6 +126,13 @@ class SupabaseFake {
     this.signOutCalls.length = 0;
     this.signInCalls = 0;
     this.jaringanPutus = false;
+    this.fungsi = FUNGSI_BAWAAN;
+    this.invokeCalls.length = 0;
+  }
+
+  /** Baris tabel di fake, untuk diubah test (misal profil yang dihapus). */
+  baris(table: string): Row[] {
+    return (this.tables[table] ??= []);
   }
 
   /** Tambah user Auth beserta profilnya. */
@@ -213,6 +239,26 @@ class SupabaseFake {
         this.session = null;
         this.emit('SIGNED_OUT');
         return Promise.resolve({ error: null });
+      },
+    },
+    functions: {
+      invoke: async (nama: string, options: { method?: string; body?: unknown } = {}) => {
+        const method = options.method ?? 'POST';
+        this.invokeCalls.push({ nama, method, body: options.body });
+        const hasil = await this.fungsi(nama, method, options.body);
+        if (hasil.status >= 200 && hasil.status < 300) return { data: hasil.body, error: null };
+        // Seperti FunctionsHttpError: respons asli ada di `context`.
+        return {
+          data: null,
+          error: {
+            name: 'FunctionsHttpError',
+            message: 'Edge Function returned a non-2xx status code',
+            context: new Response(JSON.stringify(hasil.body), {
+              status: hasil.status,
+              headers: { 'Content-Type': 'application/json' },
+            }),
+          },
+        };
       },
     },
     from: (table: string) => {

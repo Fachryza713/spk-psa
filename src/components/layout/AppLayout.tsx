@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Dialog } from '@/components/ui/Dialog';
 import { useToast } from '@/components/ui/toast-context';
+import { ResetDemoDialog } from '@/features/admin/ResetDemoDialog';
 import { useAuth } from '@/features/auth/auth-context';
 import { pesanError } from '@/lib/errors';
 import { MSG_04_ISI, MSG_04_JUDUL, MSG_05 } from '@/lib/pesan';
@@ -11,7 +12,8 @@ import type { Crumb } from './Topbar';
 
 /**
  * Layout semua route setelah login (FSD §2.2): AppShell dengan nama dan peran dari profil,
- * breadcrumb yang diisi halaman lewat `useBreadcrumbs`, dan dialog Keluar (FSD §3.2).
+ * breadcrumb yang diisi halaman lewat `useBreadcrumbs`, dialog Keluar (FSD §3.2), dan dialog
+ * Reset data demo dari menu admin (FSD §4.4).
  * Dibungkus `RequireRole`, jadi profil selalu ada.
  */
 export function AppLayout() {
@@ -20,6 +22,7 @@ export function AppLayout() {
   const [crumbs, setCrumbs] = useState<Crumb[]>([]);
   const [dialogKeluar, setDialogKeluar] = useState(false);
   const [sedangKeluar, setSedangKeluar] = useState(false);
+  const [dialogReset, setDialogReset] = useState(false);
 
   if (!profile) return null;
 
@@ -42,6 +45,9 @@ export function AppLayout() {
         userName={profile.nama}
         breadcrumbs={crumbs}
         onLogout={() => setDialogKeluar(true)}
+        onMenuAction={(key) => {
+          if (key === 'reset-demo') setDialogReset(true);
+        }}
       >
         <Outlet />
       </AppShell>
@@ -54,6 +60,9 @@ export function AppLayout() {
         onConfirm={() => void keluarSekarang()}
         confirmDisabled={sedangKeluar}
       />
+      {profile.role === 'admin' && (
+        <ResetDemoDialog open={dialogReset} onOpenChange={setDialogReset} />
+      )}
     </BreadcrumbContext.Provider>
   );
 }

@@ -66,6 +66,7 @@ src/
     Forbidden.tsx
   features/
     auth/                     # AuthProvider + useAuth, akses.ts (route → peran, ?redirect), akun-demo.ts
+    admin/                    # TambahUserSheet, ResetDemoDialog, kunci query daftar user
   knowledge/
     psa-tree.ts               # basis pengetahuan: node P, tindakan T, aturan R (SATU-SATUNYA sumber)
     perawatan-map.ts          # mapping node → perawatan ke-1..8 (asumsi A2)
@@ -86,10 +87,10 @@ src/
     rekam-medis/              # Timeline, TimelineEntry
   lib/
     supabase.ts               # client browser (kunci publik saja)
-    db/                       # fungsi bertipe per domain: pasien.ts, kasus.ts, users.ts
+    db/                       # fungsi bertipe per domain: pasien.ts, kasus.ts, users.ts, admin.ts (Edge Function)
     errors.ts                 # error Supabase/Postgres → pesan Bahasa Indonesia
-    pesan.ts                  # teks katalog pesan FSD §11 (MSG-xx)
-    auth-email.ts             # username → email sintetis Supabase Auth
+    pesan.ts                  # teks katalog pesan FSD §11 (MSG-xx), ditambah @shared/pesan
+    auth-email.ts             # re-export @shared/auth-email
     format.ts                 # format tanggal, umur
   types.ts                    # tipe domain FSD §10, dipetakan dari types/database.ts
   types/database.ts           # hasil `npm run db:types`, jangan diedit manual
@@ -97,6 +98,11 @@ src/
 supabase/
   migrations/                 # skema, view, RLS, RPC (satu-satunya cara mengubah skema)
   tests/database/             # test pgTAP (`npx supabase test db`)
+  functions/
+    _shared/                  # dipakai Edge Function dan frontend (alias @shared): validation.ts, pesan.ts,
+                              # auth-email.ts, http.ts, admin-users.ts, reset-demo.ts, seed.ts; diuji Vitest
+    admin-users/              # index.ts + deno.json (import map)
+    reset-demo/
 ```
 
 id dan no. RM dibuat database (no. RM lewat trigger `set_no_rm`, BR-05).
@@ -275,7 +281,7 @@ Catat di sini keputusan yang diambil saat implementasi, satu baris per keputusan
 - 2026-12-10 — BR-08 tidak mengubah input dokter: `applyEffects()` mengisi `jalur = multi` di patch, `buildEntry()` menyimpan salinan input dengan `jalur = multi`, dan UI memakai `jalurDipaksaMulti()` untuk MSG-32. Karena itu `EvalResult` ikut membawa `input`.
 - 2026-12-10 — `applyEffects()` mengembalikan `PatchKasus` dari `src/types.ts` (nama di prompt 03: `KasusPatch`) — tipe yang sama dipakai `simpanLangkah()`. Tanggal jadwal kontrol dihitung dengan zona waktu perangkat.
 - 2026-12-10 — `evaluate()` menerima parameter ketiga `rules` (default `RULES`) — hanya untuk menguji `KnowledgeBaseError` dengan basis pengetahuan rusak.
-- 2026-12-10 — Email sintetis login memakai domain `spk-psa.local` (`USERNAME_EMAIL_DOMAIN` di `src/lib/auth-email.ts`) — Supabase Auth menerimanya lewat `auth.admin.createUser` dan `signInWithPassword` (sudah dicoba untuk keempat akun demo).
+- 2026-12-10 — Email sintetis login memakai domain `spk-psa.local` (`USERNAME_EMAIL_DOMAIN` di `supabase/functions/_shared/auth-email.ts`) — Supabase Auth menerimanya lewat `auth.admin.createUser` dan `signInWithPassword` (sudah dicoba untuk keempat akun demo).
 - 2026-12-10 — `reset_demo_data()` hanya menjalankan TRUNCATE, tanpa menonaktifkan trigger — TRUNCATE tidak memicu trigger baris `riwayat_guard`, jadi guard tetap aktif untuk semua akses lain dan tidak perlu `ALTER TABLE` (yang mengunci tabel).
 - 2026-12-10 — `seed-data.json` dibangun dari tanggal acuan tetap (15 Januari 2026) dan disimpan sebagai offset — hasil `npm run seed:generate` selalu sama, sehingga test bisa membandingkannya dengan file yang di-commit.
 - 2026-12-10 — Skrip Node memakai `tsx --tsconfig tsconfig.node.json` dan `tsconfig.node.json` punya alias `@/*` — skrip seed memakai mesin inferensi dari `src/`.
@@ -288,3 +294,13 @@ Catat di sini keputusan yang diambil saat implementasi, satu baris per keputusan
 - 2026-12-10 — Pendaftaran mandiri dimatikan di project dengan `supabase config push` dari config sementara yang hanya berisi `auth.enable_signup = false` — `config.jsonc` proyek berbeda di 14 pengaturan lain dari project (site URL, MFA, pooler) dan tidak boleh ikut terkirim.
 - 2026-12-10 — Kotak akun demo dan seed memakai satu daftar `AKUN_DEMO` (`src/features/auth/akun-demo.ts`) — data akun PRD §5 tidak ditulis dua kali.
 - 2026-12-10 — Topbar menampilkan peran sebagai `Badge` netral (prompt 05), bukan teks Caption dari prompt 01 — frame Topbar `5:252` belum terbaca; samakan saat kuota Figma tersedia.
+- 2026-12-12 — Hapus user = soft delete: `profiles.deleted_at` diisi dan user Auth diblokir (`ban_duration: '876000h'`, ±100 tahun), user Auth tidak dihapus — riwayat yang merujuk user tetap utuh; username lama tetap terpakai (constraint unik mencakup akun terhapus), jadi membuat user dengan username itu mendapat MSG-12. Jika blokir gagal, `deleted_at` dikembalikan ke null.
+- 2026-12-12 — BR-04 menghitung semua pasien dokter (status apa pun), sedangkan kolom "Pasien aktif" menghitung status ≠ berhasil — FSD §4.3 menulis "masih punya pasien" tanpa batas status; pasien berhasil juga harus dipindahkan dulu agar tidak menunjuk dokter yang dihapus.
+- 2026-12-12 — Kode yang dipakai Edge Function dan frontend ada di `supabase/functions/_shared` dan dipakai frontend lewat alias `@shared` (skema zod tambah user, teks MSG-10..21, email sintetis) — skema validasi dan pesan tidak ditulis dua kali. File `_shared` memakai import bare (`zod`, `@supabase/supabase-js`) yang dipetakan `deno.json` tiap function.
+- 2026-12-12 — Logika Edge Function ada di `_shared/admin-users.ts` dan `_shared/reset-demo.ts` (menerima client admin sebagai parameter), `index.ts` hanya membaca env — bisa diuji Vitest dengan client palsu tanpa Deno. `tsconfig.functions.json` + `deno-shim.d.ts` ikut `tsc -b`.
+- 2026-12-12 — Edge Function memeriksa ulang pemanggil (`auth.getUser(token)` lalu `profiles.role = 'admin'` dan `deleted_at` kosong), selain `verify_jwt` bawaan — JWT valid milik resepsionis juga lolos `verify_jwt`.
+- 2026-12-12 — CORS Edge Function memakai daftar origin dari secret `APP_ORIGINS` (default origin Vite dev), bukan `*` — hanya aplikasi sendiri yang memanggil function admin.
+- 2026-12-12 — Deploy Edge Function memakai `npx supabase functions deploy … --use-api` — bundling di server, tidak perlu Docker atau Deno lokal.
+- 2026-12-12 — `Dialog` diberi prop `icon` (lingkaran 40 px `danger-soft`/`info-soft`) dan `confirmIcon`, dan deskripsinya `ink-muted` dengan jarak 16 px — mengikuti Figma `7:588`, `7:694`, `20:7875`; dialog Keluar ikut berubah warna deskripsinya.
+- 2026-12-12 — `RadioCardGroup` diberi prop `error` dan tanda `*` untuk `required` — Figma `25:20366` menampilkan error "Pilih peran user." di bawah kartu, dengan gaya sama dengan `Field`.
+- 2026-12-12 — Reset data demo menghapus semua user Auth termasuk admin yang sedang login, lalu frontend menjalankan `signOut({ scope: 'local' })` dan mengosongkan cache query sebelum ke `/login` — sesi lama tidak berlaku lagi setelah user dibuat ulang.

@@ -1,4 +1,5 @@
 import * as RadixDialog from '@radix-ui/react-dialog';
+import type { LucideIcon } from 'lucide-react';
 import { useRef, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { Button } from './Button';
@@ -15,10 +16,17 @@ export interface DialogProps {
   children?: ReactNode;
   /** `danger`: tombol aksi merah dan fokus awal di Batal (§B10.11, §B11.3). */
   variant?: 'default' | 'danger';
+  /**
+   * Ikon di lingkaran 40 px di atas judul (Figma 7:588, 7:694, 20:7875). Warna mengikuti
+   * `variant`: danger-soft/danger, atau info-soft/info.
+   */
+  icon?: LucideIcon;
   /** `confirm` 440 px, `form` 560 px (§B4.2). */
   size?: 'confirm' | 'form';
   /** Label tombol aksi, kata kerja yang sama dengan judul ("Hapus akun"). */
   confirmLabel?: string;
+  /** Ikon di kiri label tombol aksi (Figma 20:7875: "Reset data"). */
+  confirmIcon?: ReactNode;
   onConfirm?: () => void;
   confirmDisabled?: boolean;
   cancelLabel?: string;
@@ -37,8 +45,10 @@ export function Dialog({
   description,
   children,
   variant = 'default',
+  icon: Icon,
   size = 'confirm',
   confirmLabel,
+  confirmIcon,
   onConfirm,
   confirmDisabled,
   cancelLabel = 'Batal',
@@ -68,9 +78,21 @@ export function Dialog({
             size === 'form' ? 'w-dialog-form' : 'w-dialog',
           )}
         >
+          {Icon && (
+            <span
+              aria-hidden="true"
+              className={cn(
+                'mb-4 flex size-10 items-center justify-center rounded-full',
+                variant === 'danger' ? 'bg-danger-soft text-danger' : 'bg-info-soft text-info',
+              )}
+            >
+              <Icon strokeWidth={1.75} className="size-5" />
+            </span>
+          )}
           <RadixDialog.Title className="text-title text-ink">{title}</RadixDialog.Title>
           {description && (
-            <RadixDialog.Description className="mt-2 text-body text-ink">
+            // Figma Dialog: jarak 16 px dari judul, teks ink-muted.
+            <RadixDialog.Description className="mt-4 text-body text-ink-muted">
               {description}
             </RadixDialog.Description>
           )}
@@ -88,6 +110,7 @@ export function Dialog({
                     variant={variant === 'danger' ? 'danger' : 'primary'}
                     onClick={onConfirm}
                     disabled={confirmDisabled}
+                    iconLeft={confirmIcon}
                   >
                     {confirmLabel}
                   </Button>

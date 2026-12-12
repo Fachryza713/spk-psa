@@ -5,6 +5,7 @@ import { MemuatHalaman } from './components/layout/MemuatHalaman';
 import { KeHalamanAwal, RequireRole } from './components/layout/RequireRole';
 import { RUTE, SEMUA_PERAN, type RutePath } from './features/auth/akses';
 import { Forbidden } from './routes/Forbidden';
+import { Users } from './routes/admin/Users';
 import { Login } from './routes/Login';
 import { Segera } from './routes/Segera';
 
@@ -21,7 +22,7 @@ const DASHBOARD = { label: 'Dashboard pasien', to: '/dokter' };
 
 /** Isi tiap route FSD §2.1. Placeholder diganti halaman sesungguhnya di prompt-nya masing-masing. */
 const HALAMAN: Record<RutePath, ReactElement> = {
-  '/admin/users': <Segera judul="Manajemen user" prompt="06" />,
+  '/admin/users': <Users />,
   '/resepsionis/pasien': <Segera judul="Data pasien" prompt="07" />,
   '/resepsionis/pasien/baru': (
     <Segera

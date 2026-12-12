@@ -438,3 +438,32 @@ Figma MCP masih terkena batas panggilan paket Starter (`get_screenshot` `6:207` 
 | Topbar kanan: nama + `Badge` peran netral + avatar inisial | `src/components/layout/Topbar.tsx` | Prompt 05 meminta badge peran; prompt 01 memakai teks Caption |
 | Placeholder halaman yang belum dibuat ("Segera dibangun (prompt NN)") | `src/routes/Segera.tsx` | `EmptyState` di dalam `Card` |
 
+## Hasil prompt 06
+
+Tanggal 2026-12-12. Manajemen user dan reset data demo.
+
+### Sumber Figma
+
+Kuota Figma MCP sudah tersedia lagi. Yang terbaca dengan `get_design_context` (kode acuan + screenshot): `7:254` daftar user, `7:422` sheet Tambah user, `7:588` dialog hapus (MSG-18), `7:694` dialog tolak hapus (MSG-17), `20:7875` dialog reset data demo. Screenshot saja: `25:20366` sheet dengan semua error.
+
+### Yang dibangun dan sumbernya
+
+| Layar / elemen | Kode | Sumber tampilan |
+|---|---|---|
+| Tabel user: Nama (Body Strong), Username mono 180 px, Peran `Badge` netral 200 px, Pasien aktif 120 px ("—" selain dokter), Dibuat 140 px `ink-muted` ("1 Des 2026"), Aksi 64 px tombol ikon ghost `Trash2` | `src/routes/admin/Users.tsx` | `7:254` |
+| Catatan di bawah tabel (ikon info 16 px, Caption `ink-subtle`) | `Users.tsx` | `7:254` |
+| Baris user baru disorot `primary-soft` selama 2 detik | `Users.tsx` | FSD §4.2 (tidak ada di Figma) |
+| Baris kosong "Belum ada user selain admin" | `Users.tsx` + `EmptyState` | `25:16989` (pola) |
+| Sheet 420 px: Nama lengkap, Username, Password (helper "Minimal 6 karakter."), Konfirmasi password, Peran (dua `RadioCard` mendatar dengan hint), footer Batal + Simpan | `src/features/admin/TambahUserSheet.tsx` | `7:422`, `25:20366` |
+| Error peran di bawah kartu | `RadioCardGroup` prop `error` | `25:20366` |
+| Dialog hapus: ikon `Trash2` di lingkaran `danger-soft`, tombol Batal + danger "Hapus akun" | `Users.tsx` + `Dialog` prop `icon` | `7:588` |
+| Dialog tolak: ikon `Info` di lingkaran `info-soft`, satu tombol primary "Mengerti" | `Users.tsx` | `7:694` |
+| Dialog reset: ikon `RotateCcw` `danger-soft`, Batal + danger "Reset data" dengan ikon | `src/features/admin/ResetDemoDialog.tsx` | `20:7875` |
+
+### Perbedaan yang sengaja dipertahankan
+
+| Figma | Kode | Alasan |
+|---|---|---|
+| Sidebar `7:254` punya label seksi "MENU" / "DATA DEMO", subjudul merek, dan kartu user di bawah | Sidebar prompt 01 tanpa itu | Di luar cakupan prompt 06; sidebar dibangun di prompt 01. Samakan di prompt penyempurnaan tampilan. |
+| Deskripsi dialog `ink-muted` | `Dialog` diubah ke `ink-muted` | Semua frame dialog Figma memakai warna ini; dialog Keluar ikut berubah. |
+

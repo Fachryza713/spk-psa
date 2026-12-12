@@ -49,7 +49,7 @@ Supabase CLI v3 memakai `--remote` untuk project yang di-link (dulu `--linked`).
 
 ## Auth
 
-Login memakai username. Supabase Auth butuh email, jadi setiap username diberi email sintetis `username@spk-psa.local` (`src/lib/auth-email.ts`). Email ini tidak pernah dipakai untuk mengirim surat.
+Login memakai username. Supabase Auth butuh email, jadi setiap username diberi email sintetis `username@spk-psa.local` (`supabase/functions/_shared/auth-email.ts`, dipakai frontend lewat `src/lib/auth-email.ts`). Email ini tidak pernah dipakai untuk mengirim surat.
 
 Pendaftaran mandiri (sign up) **harus mati**: akun hanya dibuat admin. Jika project Supabase baru, matikan dengan salah satu cara berikut:
 
@@ -63,6 +63,34 @@ curl -s "$VITE_SUPABASE_URL/auth/v1/settings" -H "apikey: $VITE_SUPABASE_ANON_KE
 ```
 
 Dengan sign up mati, `auth.admin.createUser` (service role, dipakai `npm run seed` dan Edge Function admin) tetap bisa membuat user.
+
+## Edge Functions (admin)
+
+Tambah user, hapus user, dan reset data demo butuh service role, jadi dijalankan di Edge Function, bukan di browser:
+
+| Function      | Metode   | Isi                                                                                                                                                                                            |
+| ------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `admin-users` | `POST`   | Buat user (FSD §4.2): validasi sama dengan form (`_shared/validation.ts`), username unik (MSG-12), peran hanya dokter/resepsionis (BR-02). Jika profil gagal disimpan, user Auth dihapus lagi. |
+| `admin-users` | `DELETE` | Hapus user (FSD §4.3) secara soft delete: `profiles.deleted_at` diisi dan login diblokir (`ban_duration`). Admin (BR-03) dan dokter yang masih punya pasien (BR-04) ditolak.                   |
+| `reset-demo`  | `POST`   | Isi ulang data demo (FSD §4.4), sama dengan `npm run seed`.                                                                                                                                    |
+
+Keduanya hanya menerima admin yang login (JWT user di header `Authorization`, `verify_jwt` tetap aktif). Error dikembalikan sebagai `{ code, message }` dengan pesan dari katalog FSD §11. Logikanya ada di `supabase/functions/_shared` dan diuji Vitest; `index.ts` tiap function hanya membaca env.
+
+Deploy (perlu `npx supabase login` sekali, dan project sudah di-link):
+
+```bash
+npx supabase functions deploy admin-users reset-demo --use-api
+```
+
+`--use-api` membundel function di server Supabase, jadi tidak perlu Docker. Dependensi tiap function ada di `supabase/functions/<nama>/deno.json` (versinya sama dengan `package.json`). Deploy ulang setiap kali isi `supabase/functions` berubah, termasuk `seed-data.json`.
+
+CORS hanya mengizinkan origin aplikasi. Default-nya `http://localhost:5173` dan `http://127.0.0.1:5173` (Vite dev). Saat aplikasi di-hosting, tambahkan origin-nya (dipisah koma):
+
+```bash
+npx supabase secrets set APP_ORIGINS=https://spk-psa.example.com,http://localhost:5173
+```
+
+`SUPABASE_URL` dan kunci service role/secret key diisi otomatis oleh Supabase di environment function, jadi tidak perlu di-set.
 
 ## Data demo
 

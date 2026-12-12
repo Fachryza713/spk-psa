@@ -9,3 +9,7 @@ export const MSG_04_ISI = 'Anda perlu login lagi untuk melanjutkan.';
 export const MSG_05 = 'Anda sudah keluar.';
 export const MSG_06 = 'Halaman ini tidak tersedia untuk peran Anda.';
 export const MSG_40 = 'Pasien tidak ditemukan.';
+
+// MSG-10..21 (modul Manajemen user) dipakai juga oleh Edge Function, jadi sumbernya di
+// supabase/functions/_shared/pesan.ts.
+export * from '@shared/pesan';

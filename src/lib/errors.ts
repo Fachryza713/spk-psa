@@ -36,8 +36,9 @@ const PESAN_PER_KODE: Record<string, string> = {
   over_request_rate_limit: 'Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.',
 };
 
+// "Failed to send a request to the Edge Function": FunctionsFetchError dari supabase-js.
 const POLA_JARINGAN =
-  /failed to fetch|networkerror|network request failed|load failed|fetch failed/i;
+  /failed to fetch|networkerror|network request failed|load failed|fetch failed|failed to send a request/i;
 
 /** Error yang pesannya aman ditampilkan ke pengguna. */
 export class AppError extends Error {
