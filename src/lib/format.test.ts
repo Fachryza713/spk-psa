@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatHari,
   formatJarakTanggal,
   formatRelatif,
   formatTanggalPanjang,
   formatTanggalSingkat,
   selisihHari,
+  tanggalIso,
 } from './format';
 
 // Semua waktu dibuat dengan zona perangkat, sama seperti di browser.
@@ -30,5 +32,12 @@ describe('format tanggal', () => {
     expect(formatJarakTanggal('2026-12-06', NOW)).toBe('7 hari lalu');
     expect(formatJarakTanggal('2027-05-13', NOW)).toBe('dalam 5 bulan');
     expect(selisihHari('2026-12-12', NOW)).toBe(-1);
+  });
+});
+
+describe('formatHari, tanggalIso', () => {
+  it('nama hari dan tanggal yyyy-MM-dd zona perangkat', () => {
+    expect(formatHari('2026-12-21')).toBe('Senin');
+    expect(tanggalIso(new Date(2026, 11, 13, 23, 30))).toBe('2026-12-13');
   });
 });

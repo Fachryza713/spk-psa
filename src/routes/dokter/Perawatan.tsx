@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarClock, Stethoscope } from 'lucide-react';
+import { LogOut, Stethoscope } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useBreadcrumbs } from '@/components/layout/breadcrumb-context';
 import { MemuatHalaman } from '@/components/layout/MemuatHalaman';
 import { HeaderPasien } from '@/components/perawatan/HeaderPasien';
+import { KartuJadwalKontrol } from '@/components/perawatan/KartuJadwalKontrol';
+import { KartuKontrolBelumWaktunya } from '@/components/perawatan/KartuKontrolBelumWaktunya';
 import { KartuPemeriksaan } from '@/components/perawatan/KartuPemeriksaan';
 import { KartuRekomendasi } from '@/components/perawatan/KartuRekomendasi';
 import { LangkahTerakhir } from '@/components/perawatan/LangkahTerakhir';
@@ -12,15 +14,21 @@ import { Stepper } from '@/components/perawatan/Stepper';
 import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { Dialog } from '@/components/ui/Dialog';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useToast } from '@/components/ui/toast-context';
 import { kunciKasus, kunciPasien, kunciRiwayat } from '@/features/perawatan/kunci';
-import { tentukanPanel, type Panel } from '@/features/perawatan/panel';
+import {
+  aksiSekunderRekomendasi,
+  nilaiAwalPemeriksaan,
+  tentukanPanel,
+  type Panel,
+} from '@/features/perawatan/panel';
 import { siapkanLangkah } from '@/features/perawatan/simpan';
 import { hitungStepper } from '@/features/perawatan/stepper';
 import { KUNCI_PASIEN } from '@/features/resepsionis/kunci';
-import { NODES } from '@/knowledge/psa-tree';
 import {
+  akhiriKunjungan,
   bukaKunjungan,
   getKasusPasien,
   konfirmasiTindakan,
@@ -30,7 +38,8 @@ import {
 } from '@/lib/db/kasus';
 import { getPasien } from '@/lib/db/pasien';
 import { pesanError } from '@/lib/errors';
-import { MSG_32, msg35 } from '@/lib/pesan';
+import { formatTanggalSingkat, tanggalIso } from '@/lib/format';
+import { MSG_32, MSG_38_JUDUL, MSG_39, msg35, msg37, msg38 } from '@/lib/pesan';
 import type { InputPemeriksaan, KasusPSA, PasienView, RiwayatEntry } from '@/types';
 
 const DASHBOARD = { label: 'Dashboard pasien', to: '/dokter' };
@@ -93,6 +102,9 @@ function RuangPerawatan({ pasien, kasus, riwayat }: RuangPerawatanProps) {
   const [setelahAksi, setSetelahAksi] = useState(false);
   /** MSG-32 setelah BR-08 mengubah jalur menjadi multikunjungan. */
   const [infoJalur, setInfoJalur] = useState(false);
+  /** Tombol demo kartu kontrol belum waktunya sudah ditekan (FR-PRW-12). */
+  const [isiKontrolSekarang, setIsiKontrolSekarang] = useState(false);
+  const [dialogAkhiri, setDialogAkhiri] = useState(false);
 
   const muatUlang = () => queryClient.invalidateQueries({ queryKey: KUNCI_PASIEN });
   const gagalSimpan = (error: unknown) => {
@@ -127,6 +139,7 @@ function RuangPerawatan({ pasien, kasus, riwayat }: RuangPerawatanProps) {
       void muatUlang();
       setSetelahAksi(true);
       setInfoJalur(langkah.jalurDipaksa);
+      setIsiKontrolSekarang(false);
       const { hasil, node } = langkah;
       if (hasil.status) {
         navigate(`/dokter/pasien/${id}/hasil`);
@@ -154,8 +167,30 @@ function RuangPerawatan({ pasien, kasus, riwayat }: RuangPerawatanProps) {
     onError: gagalSimpan,
   });
 
+  // FSD §7.7–7.8: tutup kunjungan (dengan tanggal kontrol jika dari kartu jadwal) → dashboard.
+  const akhiri = useMutation({
+    mutationFn: (jadwalKontrol?: string) => akhiriKunjungan(kasus.id, jadwalKontrol),
+    onSuccess: (baru, jadwalKontrol) => {
+      queryClient.setQueryData(kunciKasus(id), baru);
+      void muatUlang();
+      setDialogAkhiri(false);
+      toast({
+        variant: 'success',
+        message: jadwalKontrol ? msg37(formatTanggalSingkat(jadwalKontrol)) : MSG_39,
+      });
+      navigate('/dokter');
+    },
+    onError: (error) => {
+      setDialogAkhiri(false);
+      gagalSimpan(error);
+    },
+  });
+
+  const now = new Date();
+  const hariIni = tanggalIso(now);
   const tahap = hitungStepper(riwayat, kasus.siklus, kasus.current_node);
-  const panel = tentukanPanel(kasus, riwayat);
+  const panel = tentukanPanel(kasus, riwayat, { hariIni, isiKontrolSekarang });
+  const sibuk = simpan.isPending || konfirmasi.isPending || akhiri.isPending;
 
   let isiPanel: ReactNode;
   if (!kasus.kunjungan_terbuka) {
@@ -177,21 +212,43 @@ function RuangPerawatan({ pasien, kasus, riwayat }: RuangPerawatanProps) {
     isiPanel = (
       <IsiPanel
         // Kunci berganti setiap ada langkah baru: kartu dipasang ulang dengan isian kosong.
-        key={`${panel.jenis}-${panel.jenis === 'pemeriksaan' ? panel.node : ''}-${riwayat.length}`}
+        key={`${panel.jenis}-${'node' in panel ? panel.node : ''}-${riwayat.length}`}
         panel={panel}
         kasus={kasus}
+        hariIni={hariIni}
+        now={now}
         setelahAksi={setelahAksi}
-        menyimpan={simpan.isPending}
-        memproses={konfirmasi.isPending}
+        sibuk={sibuk}
         onSimpan={(input, catatan) => simpan.mutate({ input, catatan })}
         onKonfirmasi={(entri) => konfirmasi.mutate(entri)}
+        onAkhiri={() => setDialogAkhiri(true)}
+        onSimpanAkhiri={(jadwalKontrol) => akhiri.mutate(jadwalKontrol)}
+        onIsiKontrolSekarang={() => {
+          setSetelahAksi(true);
+          setIsiKontrolSekarang(true);
+        }}
       />
     );
   }
 
   return (
     <>
-      <HeaderPasien pasien={pasien} />
+      <HeaderPasien
+        pasien={pasien}
+        aksi={
+          kasus.kunjungan_terbuka && (
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={sibuk}
+              iconLeft={<LogOut aria-hidden="true" strokeWidth={1.75} />}
+              onClick={() => setDialogAkhiri(true)}
+            >
+              Akhiri kunjungan
+            </Button>
+          )
+        }
+      />
       <div className="grid grid-cols-[260px_minmax(0,1fr)] items-start gap-6">
         <Stepper
           tahap={tahap}
@@ -203,9 +260,21 @@ function RuangPerawatan({ pasien, kasus, riwayat }: RuangPerawatanProps) {
         <div className="flex min-w-0 max-w-panel flex-col gap-6">
           {infoJalur && <Banner variant="info">{MSG_32}</Banner>}
           {isiPanel}
-          <LangkahTerakhir pasienId={id} riwayat={riwayat} />
+          <LangkahTerakhir pasienId={id} riwayat={riwayat} now={now} />
         </div>
       </div>
+      <Dialog
+        open={dialogAkhiri}
+        onOpenChange={(buka) => {
+          if (!akhiri.isPending) setDialogAkhiri(buka);
+        }}
+        icon={LogOut}
+        title={MSG_38_JUDUL}
+        description={kasus.current_node === 'SELESAI' ? undefined : msg38(kasus.current_node)}
+        confirmLabel="Akhiri kunjungan"
+        confirmDisabled={akhiri.isPending}
+        onConfirm={() => akhiri.mutate(undefined)}
+      />
     </>
   );
 }
@@ -213,50 +282,86 @@ function RuangPerawatan({ pasien, kasus, riwayat }: RuangPerawatanProps) {
 interface IsiPanelProps {
   panel: Panel;
   kasus: KasusPSA;
+  hariIni: string;
+  now: Date;
   setelahAksi: boolean;
-  menyimpan: boolean;
-  memproses: boolean;
+  /** Ada permintaan yang sedang berjalan: tombol aksi nonaktif. */
+  sibuk: boolean;
   onSimpan: (input: InputPemeriksaan, catatan: string) => void;
   onKonfirmasi: (entri: RiwayatEntry) => void;
+  /** Buka dialog MSG-38. */
+  onAkhiri: () => void;
+  /** Akhiri kunjungan langsung (T04, kartu jadwal kontrol). */
+  onSimpanAkhiri: (jadwalKontrol?: string) => void;
+  onIsiKontrolSekarang: () => void;
 }
 
 function IsiPanel({
   panel,
   kasus,
+  hariIni,
+  now,
   setelahAksi,
-  menyimpan,
-  memproses,
+  sibuk,
   onSimpan,
   onKonfirmasi,
+  onAkhiri,
+  onSimpanAkhiri,
+  onIsiKontrolSekarang,
 }: IsiPanelProps) {
   switch (panel.jenis) {
-    case 'rekomendasi':
+    case 'rekomendasi': {
+      const { tindakan_id } = panel.entri;
+      const simpanAkhiri =
+        tindakan_id !== null && aksiSekunderRekomendasi(tindakan_id) === 'simpan_akhiri';
       return (
         <KartuRekomendasi
           entri={panel.entri}
-          memproses={memproses}
+          memproses={sibuk}
           onKonfirmasi={() => onKonfirmasi(panel.entri)}
+          aksiSekunder={
+            <Button
+              variant="secondary"
+              disabled={sibuk}
+              onClick={simpanAkhiri ? () => onSimpanAkhiri() : onAkhiri}
+            >
+              {simpanAkhiri ? 'Simpan & akhiri kunjungan' : 'Akhiri kunjungan'}
+            </Button>
+          }
           fokus={setelahAksi}
           className={setelahAksi ? 'animate-fade-in' : undefined}
         />
       );
+    }
     case 'jadwal':
       return (
-        <Card
-          title={`Jadwalkan ${NODES[kasus.current_node === 'SELESAI' ? 'P06' : kasus.current_node].nama.toLowerCase()}`}
-        >
-          <EmptyState
-            icon={CalendarClock}
-            title="Lanjutan dikerjakan di prompt 10"
-            description="Kartu jadwal kontrol dibangun di prompt berikutnya."
-          />
-        </Card>
+        <KartuJadwalKontrol
+          kontrol={panel.kontrol}
+          entri={panel.entri}
+          tanggalAwal={kasus.jadwal_kontrol ?? hariIni}
+          hariIni={hariIni}
+          now={now}
+          menyimpan={sibuk}
+          onSimpan={onSimpanAkhiri}
+          fokus={setelahAksi}
+          className={setelahAksi ? 'animate-fade-in' : undefined}
+        />
+      );
+    case 'kontrol_belum':
+      return (
+        <KartuKontrolBelumWaktunya
+          kontrol={panel.kontrol}
+          tanggal={panel.tanggal}
+          now={now}
+          onIsiSekarang={onIsiKontrolSekarang}
+        />
       );
     case 'pemeriksaan':
       return (
         <KartuPemeriksaan
           node={panel.node}
-          menyimpan={menyimpan}
+          nilaiAwal={nilaiAwalPemeriksaan(panel.node, kasus)}
+          menyimpan={sibuk}
           onSimpan={onSimpan}
           fokus={setelahAksi}
           className={setelahAksi ? 'animate-slide-in' : undefined}

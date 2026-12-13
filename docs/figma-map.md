@@ -569,3 +569,36 @@ Hasil dicek di browser (1440 px, Supabase asli, `drg.andi`, pasien Budi): P01 �
 | A6.6: tombol "Akhiri kunjungan" di header dan tombol sekunder kartu rekomendasi | Belum ada | Dikerjakan di prompt 10. |
 | Kartu jadwal kontrol (R09/R11) | Kartu sederhana "Lanjutan dikerjakan di prompt 10" | Sesuai prompt 09. |
 | Status akhir (R13/R14) | Langsung ke `/dokter/pasien/:id/hasil` (placeholder prompt 12) | FSD §7.6 B6. |
+
+## Hasil prompt 10
+
+Tanggal 2026-12-13. Multikunjungan, jadwal kontrol, kontrol belum waktunya, akhiri kunjungan.
+
+### Sumber Figma
+
+Kuota Figma MCP masih habis (lihat "Hasil prompt 09"), jadi tidak ada frame yang dibaca. **Belum terbaca:** `18:7558` (T04), `10:1974` (jadwal kontrol), `10:2212` (kontrol belum waktunya), `20:7979` (dialog akhiri kunjungan), `22:14003` (T05/R12), `22:14238` (P01 siklus 2). Dibangun dari UI-UX §A6.6 keadaan 3–4, §A5, §B10.11 (dialog), §B10.17–B10.18, dan DESIGN.md §3.5, §5.5.
+
+Hasil dicek di browser (1440 px, Supabase asli, `drg.andi`), lalu data demo dipulihkan dengan `npm run seed`:
+
+- Budi P05 Sekali + Selesai (R09) → kartu jadwal (saran +7 hari, "Senin · dalam 7 hari"), tanggal kemarin ditolak MSG-36, tanggal 21 Des 2026 → dashboard + toast MSG-37; Budi muncul di tab Menunggu kontrol dengan tanggal 21 Des 2026.
+- Siti "Lanjutkan dari P05" → kunjungan 3, jalur Multikunjungan sudah terpilih → Belum selesai → kartu T04 dengan "Simpan & akhiri kunjungan" dan "Lanjut di sesi ini" → simpan & akhiri → dashboard + toast MSG-39.
+- Ahmad "Buka kontrol" → kartu MSG-33 "Kontrol paska 6 bulan dijadwalkan 11 Mei 2027 (dalam 5 bulan)." → tombol demo → kartu P07 → tombol header "Akhiri kunjungan" → dialog MSG-38.
+
+### Yang dibangun dan sumbernya
+
+| Layar / elemen | Kode | Sumber tampilan |
+|---|---|---|
+| Kartu jadwal kontrol: ikon `CalendarClock` `info` + judul "Jadwalkan kontrol paska …", chip P + ringkasan hasil + "Pasien perlu kontrol.", field tanggal (min hari ini, error MSG-36), "{hari} · {jarak}" di samping, tombol primary "Simpan & akhiri kunjungan" | `components/perawatan/KartuJadwalKontrol.tsx` | A6.6 keadaan 3, FSD §7.7 |
+| Kartu kontrol belum waktunya: ikon `Hourglass` dalam lingkaran `info-soft` 40 px, MSG-33 `Body Strong`, tombol ghost sm "Isi hasil kontrol sekarang (demo)", semua rata tengah | `components/perawatan/KartuKontrolBelumWaktunya.tsx` | A6.6 keadaan 4, FSD §7.4 |
+| Tombol ghost sm "Akhiri kunjungan" (ikon `LogOut`) di header, hanya saat kunjungan terbuka | `routes/dokter/Perawatan.tsx` | §B10.18 |
+| Tombol sekunder kartu rekomendasi: T04 "Simpan & akhiri kunjungan" (langsung), T01–T03/T05 "Akhiri kunjungan" (dialog) | `Perawatan.tsx`, `features/perawatan/panel.ts` | FSD §7.5, §B10.17 |
+| Dialog MSG-38: ikon `LogOut` di lingkaran `info-soft`, judul "Akhiri kunjungan ini?", isi "Perawatan berikutnya dilanjutkan dari {node}.", Batal + "Akhiri kunjungan" | `Perawatan.tsx` (komponen `Dialog`) | §B10.11, FSD §7.8 |
+
+### Perbedaan dan pilihan yang sengaja dipertahankan
+
+| Dokumen | Kode | Alasan |
+|---|---|---|
+| A6.6 keadaan 3: "Saluran akar selesai diisi. Pasien perlu kontrol." | Chip P + ringkasan input entri pemicu ("P05 Sekali kunjungan, Selesai.") + "Pasien perlu kontrol." | Teks hasil diambil dari basis pengetahuan, sama untuk R09 dan R11, tanpa kalimat klinis di komponen. |
+| A6.6 keadaan 4: "7 Mei 2027" | Tanggal singkat "11 Mei 2027" (`d MMM yyyy`) | Format sama dengan dashboard dan toast MSG-37. |
+| Setelah mengakhiri kunjungan dari kartu jadwal | `/dokter` dengan tab default | FSD §7.7 hanya menyebut `/dokter`; tab tidak dipaksa ke Menunggu kontrol. |
+| Tombol demo kontrol | Berlaku sampai halaman ditutup atau di-refresh | Tombol demo hanya memperlihatkan kartu pemeriksaan; tidak mengubah data. |

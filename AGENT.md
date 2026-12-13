@@ -69,7 +69,7 @@ src/
     admin/                    # TambahUserSheet, ResetDemoDialog, kunci query daftar user
     resepsionis/              # skema-pasien (zod V-01..V-09), PetaGigi, PindahDokterDialog, kunci query
     dokter/                   # dashboard.ts (kelompok per tab, urutan, sapaan), kunci query
-    perawatan/                # stepper.ts (status P01–P07), panel.ts (panel aktif, BR-09), simpan.ts (evaluate → entri + patch), kunci query
+    perawatan/                # stepper.ts (status P01–P07), panel.ts (panel aktif, BR-08/09), simpan.ts (evaluate → entri + patch), kontrol.ts (label kontrol, V-10), kunci query
   knowledge/
     psa-tree.ts               # basis pengetahuan: node P, tindakan T, aturan R (SATU-SATUNYA sumber)
     perawatan-map.ts          # mapping node → perawatan ke-1..8 (asumsi A2)
@@ -332,3 +332,7 @@ Catat di sini keputusan yang diambil saat implementasi, satu baris per keputusan
 - 2026-12-13 — Titik `danger` di segmented P04 dan simbol ringkasan input ("Perkusi +") diturunkan dari basis pengetahuan (`opsiPemicuTindakan()`, `OptionDef.simbol`), tidak ditulis per node di komponen. Simbol hanya dipakai di node beberapa field; P03 tetap "Positif".
 - 2026-12-13 — Toast MSG-35 tampil 2 detik (DESIGN.md §3.5), lebih pendek dari toast sukses biasa.
 - 2026-12-13 — Navigasi bergaya tombol memakai `ButtonLink` (`<Link>`), kelas dasar dibagi lewat `components/ui/button-styles.ts`. Fake Supabase test mendukung beberapa `.order()` berurutan; `src/test/perawatan-fake.ts` meniru RPC perawatan (0004_rpc.sql) untuk test alur.
+- 2026-12-13 — Kartu kontrol belum waktunya muncul untuk node yang menjadi tujuan aturan berjadwal kontrol (`kontrolMenuju()`: P06 dari R09, P07 dari R11) selama hari ini < `jadwal_kontrol`, bukan daftar node yang ditulis manual. Tombol demo hanya state halaman: refresh menampilkan kartu info lagi.
+- 2026-12-13 — "Simpan & akhiri kunjungan" di kartu T04 dan kartu jadwal kontrol langsung memanggil `akhiri_kunjungan` tanpa dialog (labelnya sudah menyebut akibatnya); "Akhiri kunjungan" di header dan kartu T01–T03/T05 lewat dialog MSG-38. MSG-38 dibagi: judul "Akhiri kunjungan ini?", isi "Perawatan berikutnya dilanjutkan dari {node}." dengan node = `current_node`.
+- 2026-12-13 — Kartu jadwal kontrol: input date dengan `min` hari ini; MSG-36 langsung tampil saat tanggal diubah ke masa lalu dan tombol tidak memanggil RPC; tombol nonaktif jika tanggal dikosongkan (tidak ada pesan wajib di katalog). Server tetap memvalidasi V-10 dengan zona Asia/Jakarta. Tanggal di MSG-33/MSG-37 memakai format singkat `d MMM yyyy`.
+- 2026-12-13 — Selama permintaan simpan, konfirmasi, atau akhiri kunjungan berjalan, semua tombol aksi halaman perawatan (termasuk "Akhiri kunjungan" di header) nonaktif.

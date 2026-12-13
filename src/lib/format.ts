@@ -27,6 +27,16 @@ export function formatTanggalPanjang(d: Date): string {
   return format(d, 'EEEE, d MMMM yyyy', { locale: id });
 }
 
+/** Nama hari dari tanggal `yyyy-MM-dd`, misal "Senin" (kartu jadwal kontrol, A6.6). */
+export function formatHari(tanggal: string): string {
+  return format(baca(tanggal), 'EEEE', { locale: id });
+}
+
+/** Tanggal `yyyy-MM-dd` di zona perangkat, untuk input date dan perbandingan V-10. */
+export function tanggalIso(d: Date): string {
+  return format(d, 'yyyy-MM-dd');
+}
+
 /** Kolom Terdaftar (Figma 8:645): "Hari ini" atau tanggal singkat. */
 export function formatTerdaftar(iso: string, now: Date = new Date()): string {
   return isSameDay(baca(iso), now) ? 'Hari ini' : formatTanggalSingkat(iso);

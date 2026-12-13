@@ -27,8 +27,16 @@ export const msg31 = (nama: string, dokter: string) => `${nama} dipindahkan ke $
 
 // Modul Petunjuk perawatan (FSD §7).
 export const MSG_32 = 'Jalur diubah ke multikunjungan karena saluran akar belum selesai.';
+export const msg33 = (jenis: string, tanggal: string, relatif: string) =>
+  `Kontrol paska ${jenis} dijadwalkan ${tanggal} (${relatif}).`;
 export const MSG_34 = 'Keputusan tetap di tangan dokter.';
 export const msg35 = (node: string, next: string) => `${node} normal → lanjut ke ${next}.`;
+export const MSG_36 = 'Tanggal kontrol tidak boleh sebelum hari ini.';
+export const msg37 = (tanggal: string) => `Kontrol dijadwalkan ${tanggal}. Kunjungan selesai.`;
+/** MSG-38 dialog: judul dan isi. */
+export const MSG_38_JUDUL = 'Akhiri kunjungan ini?';
+export const msg38 = (node: string) => `Perawatan berikutnya dilanjutkan dari ${node}.`;
+export const MSG_39 = 'Kunjungan disimpan. Pasien ada di daftar "Dalam perawatan".';
 export const MSG_41 = 'Belum ada langkah perawatan untuk pasien ini.';
 
 // MSG-10..21 (modul Manajemen user) dipakai juga oleh Edge Function, jadi sumbernya di

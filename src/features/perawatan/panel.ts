@@ -1,7 +1,8 @@
 // Aturan tampilan panel utama halaman perawatan (FSD §7.3–7.5, §7.7). Fungsi murni.
 // Tidak berisi aturan klinis: semua keputusan klinis datang dari src/engine dan src/knowledge.
-import { RULES, type FieldDef } from '@/knowledge/psa-tree';
-import type { KasusPSA, NodeId, RiwayatEntry, TindakanId } from '@/types';
+import { NODES, RULES, type FieldDef } from '@/knowledge/psa-tree';
+import type { InputPemeriksaan, KasusPSA, NodeId, RiwayatEntry, TindakanId } from '@/types';
+import { kontrolMenuju, type KodeKontrol } from './kontrol';
 
 /**
  * Entri terakhir yang tindakannya belum dikonfirmasi (BR-09), atau undefined.
@@ -23,21 +24,35 @@ export function langkahTerakhir(riwayat: readonly RiwayatEntry[], jumlah = 3): R
 export type Panel =
   | { jenis: 'pemeriksaan'; node: NodeId }
   | { jenis: 'rekomendasi'; entri: RiwayatEntry }
-  | { jenis: 'jadwal'; entri: RiwayatEntry; kontrol: '7d' | '6m' };
+  | { jenis: 'jadwal'; entri: RiwayatEntry; kontrol: KodeKontrol }
+  | { jenis: 'kontrol_belum'; node: NodeId; kontrol: KodeKontrol; tanggal: string };
 
-type KasusPanel = Pick<KasusPSA, 'current_node' | 'siklus' | 'kunjungan_ke' | 'kunjungan_terbuka'>;
+type KasusPanel = Pick<
+  KasusPSA,
+  'current_node' | 'siklus' | 'kunjungan_ke' | 'kunjungan_terbuka' | 'jadwal_kontrol'
+>;
+
+export interface OpsiPanel {
+  /** Hari ini, yyyy-MM-dd zona perangkat. */
+  hariIni: string;
+  /** Tombol demo "Isi hasil kontrol sekarang" sudah ditekan (FR-PRW-12). */
+  isiKontrolSekarang?: boolean;
+}
 
 /**
  * Panel yang tampil, diturunkan dari data supaya sama setelah refresh:
  * 1. entri terakhir bertindakan dan belum dikonfirmasi → kartu rekomendasi (BR-09);
  * 2. entri terakhir menjadwalkan kontrol (R09, R11) di kunjungan yang masih terbuka →
  *    kartu jadwal kontrol (§7.7);
- * 3. lainnya → kartu pemeriksaan node kasus saat ini.
+ * 3. node kontrol (P06, P07) dan hari ini sebelum jadwal → kartu kontrol belum waktunya (§7.4),
+ *    kecuali tombol demo sudah ditekan;
+ * 4. lainnya → kartu pemeriksaan node kasus saat ini.
  * Undefined jika kasus sudah SELESAI (halaman mengarahkan ke hasil akhir).
  */
 export function tentukanPanel(
   kasus: KasusPanel,
   riwayat: readonly RiwayatEntry[],
+  { hariIni, isiKontrolSekarang = false }: OpsiPanel,
 ): Panel | undefined {
   const menunggu = entriMenungguKonfirmasi(riwayat);
   if (menunggu) return { jenis: 'rekomendasi', entri: menunggu };
@@ -54,8 +69,35 @@ export function tentukanPanel(
     return { jenis: 'jadwal', entri: terakhir, kontrol };
   }
 
-  if (kasus.current_node === 'SELESAI') return undefined;
-  return { jenis: 'pemeriksaan', node: kasus.current_node };
+  const node = kasus.current_node;
+  if (node === 'SELESAI') return undefined;
+
+  const kontrolNode = kontrolMenuju(node);
+  const jadwal = kasus.jadwal_kontrol;
+  if (kontrolNode && jadwal && hariIni < jadwal && !isiKontrolSekarang) {
+    return { jenis: 'kontrol_belum', node, kontrol: kontrolNode, tanggal: jadwal };
+  }
+  return { jenis: 'pemeriksaan', node };
+}
+
+/**
+ * Isian awal kartu pemeriksaan. BR-08: field `jalur` diisi dari `kasus.jalur` jika sudah
+ * ditentukan di siklus ini (siklus baru mengosongkan jalur), dan tetap bisa diubah.
+ */
+export function nilaiAwalPemeriksaan(
+  node: NodeId,
+  kasus: Pick<KasusPSA, 'jalur'>,
+): InputPemeriksaan {
+  const adaJalur = NODES[node].fields.some((f) => f.key === 'jalur');
+  return adaJalur && kasus.jalur ? { jalur: kasus.jalur } : {};
+}
+
+/**
+ * Tombol sekunder kartu rekomendasi (FSD §7.5): T04 "Simpan & akhiri kunjungan" (langsung,
+ * tanpa dialog), tindakan lain "Akhiri kunjungan" (dialog MSG-38).
+ */
+export function aksiSekunderRekomendasi(tindakan: TindakanId): 'simpan_akhiri' | 'akhiri' {
+  return tindakan === 'T04' ? 'simpan_akhiri' : 'akhiri';
 }
 
 /**
