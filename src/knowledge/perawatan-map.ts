@@ -29,3 +29,12 @@ export function perawatanKe(node: NodeId, input: InputPemeriksaan): number {
   }
   return ke;
 }
+
+/**
+ * Nomor perawatan untuk label kartu pemeriksaan sebelum semua field diisi: nomor terkecil
+ * yang mungkin (P05 → 5, berubah menjadi 6 setelah status "Selesai" dipilih).
+ */
+export function perawatanKeAwal(node: NodeId, input: InputPemeriksaan): number {
+  if (node !== 'P05') return PERAWATAN_KE[node];
+  return PERAWATAN_KE_P05[input.status ?? ''] ?? Math.min(...Object.values(PERAWATAN_KE_P05));
+}

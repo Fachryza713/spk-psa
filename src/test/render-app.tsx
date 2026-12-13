@@ -2,6 +2,7 @@
 // Pakai bersama `vi.mock('@/lib/supabase', () => import('@/test/supabase-fake'))`.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
+import { Fragment, StrictMode } from 'react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { App } from '@/App';
@@ -49,23 +50,27 @@ function Lokasi() {
   );
 }
 
-export function renderApp(path: string) {
+export function renderApp(path: string, { strictMode = false }: { strictMode?: boolean } = {}) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const user = userEvent.setup();
+  // StrictMode seperti main.tsx: efek dijalankan dua kali saat dipasang (cek panggilan ganda).
+  const Bungkus = strictMode ? StrictMode : Fragment;
   render(
-    <QueryClientProvider client={queryClient}>
-      <MemoryRouter
-        initialEntries={[path]}
-        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-      >
-        <ToastProvider>
-          <AuthProvider>
-            <App />
-            <Lokasi />
-          </AuthProvider>
-        </ToastProvider>
-      </MemoryRouter>
-    </QueryClientProvider>,
+    <Bungkus>
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter
+          initialEntries={[path]}
+          future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+        >
+          <ToastProvider>
+            <AuthProvider>
+              <App />
+              <Lokasi />
+            </AuthProvider>
+          </ToastProvider>
+        </MemoryRouter>
+      </QueryClientProvider>
+    </Bungkus>,
   );
   return {
     user,

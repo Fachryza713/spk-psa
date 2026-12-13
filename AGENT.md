@@ -69,6 +69,7 @@ src/
     admin/                    # TambahUserSheet, ResetDemoDialog, kunci query daftar user
     resepsionis/              # skema-pasien (zod V-01..V-09), PetaGigi, PindahDokterDialog, kunci query
     dokter/                   # dashboard.ts (kelompok per tab, urutan, sapaan), kunci query
+    perawatan/                # stepper.ts (status P01–P07), panel.ts (panel aktif, BR-09), simpan.ts (evaluate → entri + patch), kunci query
   knowledge/
     psa-tree.ts               # basis pengetahuan: node P, tindakan T, aturan R (SATU-SATUNYA sumber)
     perawatan-map.ts          # mapping node → perawatan ke-1..8 (asumsi A2)
@@ -323,3 +324,11 @@ Catat di sini keputusan yang diambil saat implementasi, satu baris per keputusan
 - 2026-12-13 — Sapaan memakai gelar + nama depan ("drg. Andi", Figma 9:1150); pagi 04.00–10.59, siang 11.00–14.59, sore 15.00–17.59, malam 18.00–03.59 jam perangkat. "Perlu ditangani" = Pasien baru + Dalam perawatan + Menunggu kontrol.
 - 2026-12-13 — Waktu relatif dihitung per hari kalender ("kemarin 23.00" = "1 hari lalu"); di hari yang sama memakai jam/menit, di atas 30 hari memakai bulan. Tanggal tanpa jam (`yyyy-MM-dd`) dibaca dengan `parseISO` sebagai tengah malam waktu perangkat.
 - 2026-12-13 — Baris kedua Menunggu kontrol ("P05 selesai pada …") diambil dari aturan yang menjadwalkan kontrol ke node itu (`hasilPemicuKontrol()` di `psa-tree.ts`), bukan ditulis di komponen — teks klinis tetap dari basis pengetahuan.
+- 2026-12-13 — Panel halaman perawatan diturunkan dari data, tidak disimpan di state (`tentukanPanel()`): entri terakhir bertindakan dan belum dikonfirmasi → kartu rekomendasi (BR-09); entri terakhir R09/R11 di kunjungan yang sama dan masih terbuka → kartu jadwal kontrol; lainnya → kartu pemeriksaan `current_node`. Hasilnya sama setelah refresh.
+- 2026-12-13 — Halaman perawatan memuat seluruh riwayat pasien (satu query, data kecil). Stepper menyaring siklus aktif; "Langkah terakhir" menampilkan 3 entri terbaru lintas siklus (FSD §7.1), supaya konteks T05 tetap terlihat di awal siklus 2.
+- 2026-12-13 — Setelah RPC `simpan_langkah`/`konfirmasi_tindakan` berhasil, cache kasus dan riwayat diperbarui dari respons (entri + patch) lalu `['pasien']` di-invalidate. Kartu berikutnya langsung tampil tanpa menunggu refetch; error RPC → toast + muat ulang data pasien.
+- 2026-12-13 — `buka_kunjungan` dipanggil sekali per pemasangan halaman, dijaga `useRef` (StrictMode menjalankan efek dua kali). Selama kunjungan belum terbuka, panel menampilkan memuat; RPC menentukan apakah `kunjungan_ke` bertambah.
+- 2026-12-13 — Pasien tanpa kasus yang dibuka lewat URL menampilkan kartu "Perawatan belum dimulai" dengan tombol "Mulai perawatan", bukan dialihkan.
+- 2026-12-13 — Titik `danger` di segmented P04 dan simbol ringkasan input ("Perkusi +") diturunkan dari basis pengetahuan (`opsiPemicuTindakan()`, `OptionDef.simbol`), tidak ditulis per node di komponen. Simbol hanya dipakai di node beberapa field; P03 tetap "Positif".
+- 2026-12-13 — Toast MSG-35 tampil 2 detik (DESIGN.md §3.5), lebih pendek dari toast sukses biasa.
+- 2026-12-13 — Navigasi bergaya tombol memakai `ButtonLink` (`<Link>`), kelas dasar dibagi lewat `components/ui/button-styles.ts`. Fake Supabase test mendukung beberapa `.order()` berurutan; `src/test/perawatan-fake.ts` meniru RPC perawatan (0004_rpc.sql) untuk test alur.

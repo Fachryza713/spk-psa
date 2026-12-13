@@ -534,3 +534,38 @@ Hasil dicek di browser (1440 px, data Supabase asli, akun `drg.andi`): tab Dalam
 | Tab kosong (`20:8815` belum terbaca) | `EmptyState` "Tidak ada pasien di kategori ini" + satu kalimat per tab, tanpa tombol | DESIGN.md §8 |
 | Topbar `9:1150`: tanggal di kanan | Topbar prompt 05 (nama, badge peran, avatar) | Di luar cakupan prompt 08; tanggal sudah ada di subjudul sapaan. |
 | Sidebar dengan seksi "MENU", subjudul merek, kartu user | Sidebar prompt 01 | Sama dengan catatan prompt 06. |
+
+## Hasil prompt 09
+
+Tanggal 2026-12-13. Halaman perawatan inti (`/dokter/pasien/:id/perawatan`): pemeriksaan per tahap dan kartu rekomendasi.
+
+### Sumber Figma
+
+Batas paket Starter masih aktif di awal prompt: `get_design_context` untuk `10:1233` ditolak. **Belum terbaca:** `10:1233` (P05), `10:1745` (T03/R06), `18:7558` (T04), `22:14458`, `22:14683`, `22:14003`, `22:14238`, dan frame alur Nur Aini/Budi. Semua elemen dibangun dari DESIGN.md §3.3–3.6 dan §5.5, UI-UX §A6.6 (keadaan 1–2), §B10.3, §B10.4, §B10.16–B10.18, ditambah pola frame dashboard yang sudah terbaca (kartu, chip, tombol). Bandingkan ulang saat kuota tersedia.
+
+Hasil dicek di browser (1440 px, Supabase asli, `drg.andi`, pasien Budi): P01 → P02 → P03 Positif (kartu T03/R06) → konfirmasi → P03 Negatif → P04 (titik `danger` di Palpasi Positif) → P05 Sekali + Belum selesai (MSG-32, kartu T04) → muat ulang halaman (kartu T04 tetap) → "Lanjut di sesi ini" → kartu P05. Enam entri tersimpan di `riwayat_entry`.
+
+### Yang dibangun dan sumbernya
+
+| Layar / elemen | Kode | Sumber tampilan |
+|---|---|---|
+| Header pasien sticky 64 px: nama `text-heading`, no. RM mono · gigi · umur · JK, badge status, tombol secondary sm "Rekam medis" | `components/perawatan/HeaderPasien.tsx` | §B10.18, A6.6 |
+| Kolom stepper 260 px, baris 44 px, lingkaran 24 px (selesai `success` + centang, aktif `primary` + titik putih, belum outline `border-strong`), strip kiri 3 px + `primary-soft` di baris aktif, `×n`, info Jalur/Siklus/Kunjungan | `components/perawatan/Stepper.tsx` | §B10.16, DESIGN.md §3.3 |
+| Kartu pemeriksaan: chip P + nama (`text-title`), "Perawatan n" di kanan, Petunjuk, kontrol per field, catatan (maks 500, penghitung), "Simpan hasil →" | `components/perawatan/KartuPemeriksaan.tsx` | DESIGN.md §3.4, A6.6 keadaan 1 |
+| P04: tiga baris label + segmented `Negatif / Positif`; pilihan pemicu tindakan diberi titik `danger` 8 px | `KartuPemeriksaan.tsx` | §B10.4 |
+| P05: segmented jalur + kartu radio status | `KartuPemeriksaan.tsx` | A6.6, FSD §7.3 |
+| Kartu rekomendasi: border kiri 4 px `action`, latar `action-soft`, "Rekomendasi sistem" + ikon lampu, judul chip T + nama (`action-strong`), Alasan chip R + kalimat mono, penjelasan, garis, MSG-34 (`caption`), tombol utama kanan | `components/perawatan/KartuRekomendasi.tsx` | §B10.17, DESIGN.md §3.5 |
+| Langkah terakhir: 3 entri (waktu relatif, chip P, ringkasan input, chip R, chip T) + tautan "Lihat rekam medis lengkap →" | `components/perawatan/LangkahTerakhir.tsx` | A6.6, FSD §9.1 (ringkasan input) |
+| Banner info MSG-32 di atas kartu | `routes/dokter/Perawatan.tsx` | FSD §7.3 BR-08 |
+| Transisi: kartu pemeriksaan berikutnya geser masuk 150 ms, kartu rekomendasi fade 150 ms; toast MSG-35 2 detik | `tailwind.config.ts` (`animate-slide-in`), `Perawatan.tsx` | UI-UX §A7, DESIGN.md §3.5 |
+
+### Perbedaan yang sengaja dipertahankan
+
+| Dokumen | Kode | Alasan |
+|---|---|---|
+| A6.6: baris stepper hanya kode ("✓ P01") | Kode mono + nama pemeriksaan terpotong (`title` berisi nama lengkap) | Kolom 260 px masih cukup untuk awal nama; dokter tidak perlu hafal kode. |
+| §B10.16: baris selesai bisa diklik untuk popover detail | Baris tidak bisa diklik | Di luar cakupan prompt 09; prompt meminta stepper tidak bisa dipakai melompat tahap. Detail entri ada di rekam medis (prompt 11). |
+| A6.6: "Jalur (dari hasil rontgen)" | Label field dari basis pengetahuan: "Jalur perawatan" | Label kontrol diambil dari `NODES`, tidak ditulis di komponen. |
+| A6.6: tombol "Akhiri kunjungan" di header dan tombol sekunder kartu rekomendasi | Belum ada | Dikerjakan di prompt 10. |
+| Kartu jadwal kontrol (R09/R11) | Kartu sederhana "Lanjutan dikerjakan di prompt 10" | Sesuai prompt 09. |
+| Status akhir (R13/R14) | Langsung ke `/dokter/pasien/:id/hasil` (placeholder prompt 12) | FSD §7.6 B6. |

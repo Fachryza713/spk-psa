@@ -76,7 +76,7 @@ describe('RequireRole (FSD §2.1)', () => {
     const { lokasi } = renderApp(`/dokter/pasien/${ID_SITI}/perawatan`);
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Petunjuk perawatan' }),
+      await screen.findByRole('heading', { level: 1, name: 'Siti Rahmawati' }),
     ).toBeInTheDocument();
     expect(lokasi()).toBe(`/dokter/pasien/${ID_SITI}/perawatan`);
   });

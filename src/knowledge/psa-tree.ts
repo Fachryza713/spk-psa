@@ -12,6 +12,8 @@ export interface OptionDef {
   value: string;
   label: string;
   hint?: string;
+  /** Tanda singkat di ringkasan input node beberapa field, misal "+" (FSD §9.1: "Perkusi +"). */
+  simbol?: string;
 }
 
 export interface FieldDef {
@@ -64,8 +66,8 @@ const TIDAK_SAKIT_SAKIT: OptionDef[] = [
 ];
 
 const NEG_POS: OptionDef[] = [
-  { value: 'negatif', label: 'Negatif', hint: 'Tidak terasa sakit' },
-  { value: 'positif', label: 'Positif', hint: 'Terasa sakit' },
+  { value: 'negatif', label: 'Negatif', hint: 'Tidak terasa sakit', simbol: '−' },
+  { value: 'positif', label: 'Positif', hint: 'Terasa sakit', simbol: '+' },
 ];
 
 export const NODES: Record<NodeId, NodeDef> = {
@@ -337,6 +339,36 @@ function kalimatKondisi(rule: Rule): string {
 export function describeRule(rule: Rule): string {
   const maka = rule.tindakan ?? `lanjut ke ${rule.next}`;
   return `JIKA ${kalimatKondisi(rule)} MAKA ${maka}`;
+}
+
+/**
+ * True jika memilih opsi ini bisa memicu tindakan (ada aturan bertindakan di node itu yang
+ * kondisinya memuat pasangan field = opsi), misal Positif di P04 (R08). Dipakai penanda
+ * titik `danger` di segmented P04 (§B10.4), tanpa menulis aturan klinis di komponen.
+ */
+export function opsiPemicuTindakan(node: NodeId, key: string, value: string): boolean {
+  return RULES.some((r) => {
+    if (r.node !== node || !r.tindakan) return false;
+    const pasangan = 'eq' in r.when ? r.when.eq : r.when.any;
+    return pasangan[key] === value;
+  });
+}
+
+/**
+ * Ringkasan input satu entri (FSD §9.1): label opsi yang dipilih, dipisah koma, misal
+ * "Positif" atau "Multikunjungan, Belum selesai". Di node beberapa field, opsi bersimbol ditulis
+ * dengan label field-nya: "Perkusi −, Palpasi +, Mobilitas −".
+ */
+export function ringkasanInput(node: NodeId, input: Record<string, string>): string {
+  const fields = NODES[node].fields;
+  return fields
+    .filter((f) => input[f.key] !== undefined)
+    .map((f) => {
+      const opsi = f.options.find((o) => o.value === input[f.key]);
+      if (opsi?.simbol && fields.length > 1) return `${f.label} ${opsi.simbol}`;
+      return opsi?.label ?? input[f.key] ?? '';
+    })
+    .join(', ');
 }
 
 /**

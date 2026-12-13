@@ -5,6 +5,8 @@ import {
   labelOpsi,
   NODE_IDS,
   NODES,
+  opsiPemicuTindakan,
+  ringkasanInput,
   RULES,
   TINDAKAN,
 } from './psa-tree';
@@ -162,5 +164,26 @@ describe('labelOpsi dan hasilPemicuKontrol', () => {
     expect(hasilPemicuKontrol('P06')).toBe('P05 selesai');
     expect(hasilPemicuKontrol('P07')).toBe('P06 tidak sakit');
     expect(hasilPemicuKontrol('P03')).toBeUndefined();
+  });
+});
+
+describe('ringkasanInput (FSD §9.1)', () => {
+  it('label opsi dipisah koma; opsi bersimbol memakai label field', () => {
+    expect(ringkasanInput('P03', { hasil: 'positif' })).toBe('Positif');
+    expect(ringkasanInput('P05', { jalur: 'multi', status: 'belum_selesai' })).toBe(
+      'Multikunjungan, Belum selesai',
+    );
+    expect(
+      ringkasanInput('P04', { perkusi: 'negatif', palpasi: 'positif', mobilitas: 'negatif' }),
+    ).toBe('Perkusi −, Palpasi +, Mobilitas −');
+  });
+});
+
+describe('opsiPemicuTindakan', () => {
+  it('benar untuk opsi yang ada di kondisi aturan bertindakan', () => {
+    expect(opsiPemicuTindakan('P04', 'palpasi', 'positif')).toBe(true);
+    expect(opsiPemicuTindakan('P04', 'palpasi', 'negatif')).toBe(false);
+    expect(opsiPemicuTindakan('P03', 'hasil', 'positif')).toBe(true);
+    expect(opsiPemicuTindakan('P05', 'jalur', 'multi')).toBe(false);
   });
 });

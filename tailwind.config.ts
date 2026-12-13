@@ -107,6 +107,11 @@ export default {
           from: { opacity: '0', transform: 'translateY(8px)' },
           to: { opacity: '1', transform: 'translateY(0)' },
         },
+        // Kartu pemeriksaan berikutnya masuk dari kanan (§A7).
+        'slide-in': {
+          from: { opacity: '0', transform: 'translateX(16px)' },
+          to: { opacity: '1', transform: 'translateX(0)' },
+        },
       },
       animation: {
         'fade-in': 'fade-in 150ms var(--ease-standard)',
@@ -115,6 +120,7 @@ export default {
         'sheet-in': 'sheet-in 240ms var(--ease-standard)',
         'sheet-out': 'sheet-out 240ms var(--ease-standard)',
         'toast-in': 'toast-in 150ms var(--ease-standard)',
+        'slide-in': 'slide-in 150ms var(--ease-standard)',
       },
     },
   },

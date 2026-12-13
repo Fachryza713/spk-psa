@@ -25,6 +25,12 @@ export const MSG_29_ISI = 'Data yang sudah diisi tidak disimpan.';
 export const MSG_30 = 'Seluruh riwayat perawatan ikut dipindahkan ke dokter tujuan.';
 export const msg31 = (nama: string, dokter: string) => `${nama} dipindahkan ke ${dokter}.`;
 
+// Modul Petunjuk perawatan (FSD §7).
+export const MSG_32 = 'Jalur diubah ke multikunjungan karena saluran akar belum selesai.';
+export const MSG_34 = 'Keputusan tetap di tangan dokter.';
+export const msg35 = (node: string, next: string) => `${node} normal → lanjut ke ${next}.`;
+export const MSG_41 = 'Belum ada langkah perawatan untuk pasien ini.';
+
 // MSG-10..21 (modul Manajemen user) dipakai juga oleh Edge Function, jadi sumbernya di
 // supabase/functions/_shared/pesan.ts.
 export * from '@shared/pesan';

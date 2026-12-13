@@ -158,11 +158,18 @@ class QueryFake implements PromiseLike<Hasil<Row[]>> {
     return this;
   }
 
+  /** Kunci urut berurutan, seperti beberapa `.order()` di PostgREST (kunci pertama paling kuat). */
+  private urutan: { kolom: string; arah: number }[] = [];
+
   order(kolom: string, opsi?: { ascending?: boolean }): this {
-    const arah = opsi?.ascending === false ? -1 : 1;
-    this.rows = [...this.rows].sort(
-      (a, b) => String(a[kolom] ?? '').localeCompare(String(b[kolom] ?? '')) * arah,
-    );
+    this.urutan.push({ kolom, arah: opsi?.ascending === false ? -1 : 1 });
+    this.rows = [...this.rows].sort((a, b) => {
+      for (const { kolom: k, arah } of this.urutan) {
+        const beda = String(a[k] ?? '').localeCompare(String(b[k] ?? '')) * arah;
+        if (beda !== 0) return beda;
+      }
+      return 0;
+    });
     return this;
   }
 

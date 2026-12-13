@@ -7,6 +7,7 @@ import { RUTE, SEMUA_PERAN, type RutePath } from './features/auth/akses';
 import { Forbidden } from './routes/Forbidden';
 import { Users } from './routes/admin/Users';
 import { Dashboard } from './routes/dokter/Dashboard';
+import { Perawatan } from './routes/dokter/Perawatan';
 import { DataPasien } from './routes/resepsionis/Pasien';
 import { PasienBaru } from './routes/resepsionis/PasienBaru';
 import { Login } from './routes/Login';
@@ -29,13 +30,7 @@ const HALAMAN: Record<RutePath, ReactElement> = {
   '/resepsionis/pasien': <DataPasien />,
   '/resepsionis/pasien/baru': <PasienBaru />,
   '/dokter': <Dashboard />,
-  '/dokter/pasien/:id/perawatan': (
-    <Segera
-      judul="Petunjuk perawatan"
-      prompt="09"
-      breadcrumbs={[DASHBOARD, { label: 'Perawatan' }]}
-    />
-  ),
+  '/dokter/pasien/:id/perawatan': <Perawatan />,
   '/dokter/pasien/:id/rekam-medis': (
     <Segera judul="Rekam medis" prompt="11" breadcrumbs={[DASHBOARD, { label: 'Rekam medis' }]} />
   ),
