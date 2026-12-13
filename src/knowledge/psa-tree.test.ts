@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { describeRule, NODE_IDS, NODES, RULES, TINDAKAN } from './psa-tree';
+import {
+  describeRule,
+  hasilPemicuKontrol,
+  labelOpsi,
+  NODE_IDS,
+  NODES,
+  RULES,
+  TINDAKAN,
+} from './psa-tree';
 
 describe('NODES (SRS A.1)', () => {
   it('berisi P01–P07 berurutan', () => {
@@ -140,5 +148,19 @@ describe('describeRule', () => {
   it('node dengan beberapa field menyebut field yang diperiksa', () => {
     expect(kalimat('R09')).toBe('JIKA P05 status = Selesai MAKA lanjut ke P06');
     expect(kalimat('R10')).toBe('JIKA P05 status = Belum selesai MAKA T04');
+  });
+});
+
+describe('labelOpsi dan hasilPemicuKontrol', () => {
+  it('label opsi dari value, kembali ke value jika tidak dikenal', () => {
+    expect(labelOpsi('P05', 'jalur', 'multi')).toBe('Multikunjungan');
+    expect(labelOpsi('P03', 'hasil', 'positif')).toBe('Positif');
+    expect(labelOpsi('P03', 'hasil', 'lain')).toBe('lain');
+  });
+
+  it('hasil yang menjadwalkan kontrol: R09 → P06, R11 → P07', () => {
+    expect(hasilPemicuKontrol('P06')).toBe('P05 selesai');
+    expect(hasilPemicuKontrol('P07')).toBe('P06 tidak sakit');
+    expect(hasilPemicuKontrol('P03')).toBeUndefined();
   });
 });

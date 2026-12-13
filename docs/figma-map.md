@@ -500,3 +500,37 @@ Dibaca dengan `get_design_context` (kode acuan + screenshot): `8:645` Data pasie
 | Keterangan kartu dokter Caption 12 px | `RadioCard` hint Label 13 px | Komponen prompt 01 dipakai juga oleh kartu peran dan pemeriksaan. |
 | Di `25:20658`, kartu jenis kelamin dan dokter tidak selebar kolom | Kartu tetap selebar kolom | Frame error tampaknya hanya mengecil karena teks error; `8:907` memakai lebar penuh. |
 
+
+## Hasil prompt 08
+
+Tanggal 2026-12-13. Dashboard dokter (`/dokter`).
+
+### Sumber Figma
+
+Dibaca dengan `get_design_context` (kode acuan + screenshot): `9:1150` Dashboard (Dalam perawatan), `25:16838` Dashboard (Menunggu kontrol, jadwal terlewat). Panggilan berikutnya (`9:1020` Pasien baru) ditolak batas paket Starter. **Belum terbaca:** `9:1020`, `9:1265`, `20:8815` (Selesai, kosong), `25:16701` (Selesai). Baris Pasien baru, Selesai, dan keadaan kosong dibangun dari pola baris `9:1150` + FSD §6.2 + DESIGN.md §8. Bandingkan ulang saat kuota tersedia.
+
+Hasil dicek di browser (1440 px, data Supabase asli, akun `drg.andi`): tab Dalam perawatan dan Menunggu kontrol sama dengan `9:1150` dan `25:16838`.
+
+### Yang dibangun dan sumbernya
+
+| Layar / elemen | Kode | Sumber tampilan |
+|---|---|---|
+| Sapaan `Display` "Selamat {pagi/siang/sore/malam}, drg. Andi" + subjudul "{hari, tanggal} · {n} pasien perlu ditangani" | `src/routes/dokter/Dashboard.tsx` | `9:1150` |
+| Empat `StatCard` selebar kolom (gap 16), padding 20 × 16, titik `danger` 8 px di 19 px dari tepi | `Dashboard.tsx`, `StatCard` | `9:1150` (komponen `StatCard` disesuaikan: sebelumnya padding 16) |
+| Tab di dalam kartu (`surface`, border, `shadow-card`), daftar tab padding 12, tab padding 12 tanpa jarak antar-tab | `Dashboard.tsx`, `Tabs` | `9:1150` (komponen `Tabs` disesuaikan: sebelumnya padding 16 dan jarak 4) |
+| Baris pasien: avatar inisial 44 px `surface-muted`, identitas 240 px (nama `Body Strong`, no. RM mono + "Gigi n" `Label` `ink-muted`), keterangan dua baris `Label`, tombol di kanan; baris dipisah garis `border` | `Dashboard.tsx` | `9:1236`, `25:16858` |
+| Dalam perawatan: "Terakhir: [P] [T] {nama tindakan} · {relatif}", "Siklus n · Kunjungan k · Jalur …", "Lanjutkan dari Pxx" | `Dashboard.tsx` | `9:1236` |
+| Menunggu kontrol: badge `info` "Kontrol paska …" (ikon `CalendarClock`), tanggal, "· dalam 5 bulan"; baris kedua "Siklus n · P06 tidak sakit pada {tanggal}" | `Dashboard.tsx` | `25:16858` |
+| Satu tombol primary per daftar: baris pertama primary, baris lain secondary | `Dashboard.tsx` | `25:16838` |
+
+### Elemen tanpa frame terbaca dan perbedaan yang sengaja dipertahankan
+
+| Figma / dokumen | Kode | Alasan |
+|---|---|---|
+| `25:16838`: tanggal `ink`, "· terlewat 7 hari" tebal `danger` | Tanggal `danger` + "· Lewat jadwal 7 hari" tebal `danger` | BR-07 dan DESIGN.md §5.4 meminta teks tanggal `danger` dan label "Lewat jadwal". |
+| `25:16838`: "P05 selesai diisi pada 7 Des 2026" | "P05 selesai pada 7 Des 2026" | Diturunkan dari aturan pemicu jadwal kontrol (`hasilPemicuKontrol()`, R09/R11) dan label opsi basis pengetahuan; tanggal = langkah terakhir. |
+| Baris Pasien baru (`9:1020` belum terbaca) | Keluhan 1 baris terpotong (`ink`; "Keluhan tidak dicatat" jika kosong), "Didaftarkan {relatif}", tombol "Mulai perawatan" | FSD §6.2 + pola `9:1236` |
+| Baris Selesai (`25:16701` belum terbaca) | `StatusBadge` + "Selesai {tanggal}", "Siklus n · k kunjungan", tombol "Lihat hasil" | FSD §6.2 + pola `9:1236` |
+| Tab kosong (`20:8815` belum terbaca) | `EmptyState` "Tidak ada pasien di kategori ini" + satu kalimat per tab, tanpa tombol | DESIGN.md §8 |
+| Topbar `9:1150`: tanggal di kanan | Topbar prompt 05 (nama, badge peran, avatar) | Di luar cakupan prompt 08; tanggal sudah ada di subjudul sapaan. |
+| Sidebar dengan seksi "MENU", subjudul merek, kartu user | Sidebar prompt 01 | Sama dengan catatan prompt 06. |

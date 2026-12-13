@@ -297,7 +297,7 @@ export const RULES: Rule[] = [
 // ---------------------------------------------------------------------------
 
 /** Label opsi dari value; kembali ke value jika tidak ditemukan. */
-function labelOpsi(node: NodeId, key: string, value: string): string {
+export function labelOpsi(node: NodeId, key: string, value: string): string {
   const field = NODES[node].fields.find((f) => f.key === key);
   return field?.options.find((o) => o.value === value)?.label ?? value;
 }
@@ -337,4 +337,18 @@ function kalimatKondisi(rule: Rule): string {
 export function describeRule(rule: Rule): string {
   const maka = rule.tindakan ?? `lanjut ke ${rule.next}`;
   return `JIKA ${kalimatKondisi(rule)} MAKA ${maka}`;
+}
+
+/**
+ * Hasil pemeriksaan yang menjadwalkan kontrol di `node`, misal "P05 selesai" (R09 → P06) atau
+ * "P06 tidak sakit" (R11 → P07). Undefined jika tidak ada aturan berjadwal kontrol ke node itu.
+ * Dipakai baris "Menunggu kontrol" di dashboard dokter.
+ */
+export function hasilPemicuKontrol(node: NodeId): string | undefined {
+  const rule = RULES.find((r) => r.next === node && r.effect?.jadwalKontrol);
+  if (!rule || !('eq' in rule.when)) return undefined;
+  const hasil = Object.entries(rule.when.eq).map(([key, value]) =>
+    labelOpsi(rule.node, key, value).toLowerCase(),
+  );
+  return `${rule.node} ${hasil.join(', ')}`;
 }

@@ -6,6 +6,7 @@ import { KeHalamanAwal, RequireRole } from './components/layout/RequireRole';
 import { RUTE, SEMUA_PERAN, type RutePath } from './features/auth/akses';
 import { Forbidden } from './routes/Forbidden';
 import { Users } from './routes/admin/Users';
+import { Dashboard } from './routes/dokter/Dashboard';
 import { DataPasien } from './routes/resepsionis/Pasien';
 import { PasienBaru } from './routes/resepsionis/PasienBaru';
 import { Login } from './routes/Login';
@@ -27,7 +28,7 @@ const HALAMAN: Record<RutePath, ReactElement> = {
   '/admin/users': <Users />,
   '/resepsionis/pasien': <DataPasien />,
   '/resepsionis/pasien/baru': <PasienBaru />,
-  '/dokter': <Segera judul="Dashboard pasien" prompt="08" />,
+  '/dokter': <Dashboard />,
   '/dokter/pasien/:id/perawatan': (
     <Segera
       judul="Petunjuk perawatan"

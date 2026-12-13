@@ -68,6 +68,7 @@ src/
     auth/                     # AuthProvider + useAuth, akses.ts (route → peran, ?redirect), akun-demo.ts
     admin/                    # TambahUserSheet, ResetDemoDialog, kunci query daftar user
     resepsionis/              # skema-pasien (zod V-01..V-09), PetaGigi, PindahDokterDialog, kunci query
+    dokter/                   # dashboard.ts (kelompok per tab, urutan, sapaan), kunci query
   knowledge/
     psa-tree.ts               # basis pengetahuan: node P, tindakan T, aturan R (SATU-SATUNYA sumber)
     perawatan-map.ts          # mapping node → perawatan ke-1..8 (asumsi A2)
@@ -317,3 +318,8 @@ Catat di sini keputusan yang diambil saat implementasi, satu baris per keputusan
 - 2026-12-12 — Baris pasien baru disorot 2 detik setelah pendaftaran (Figma `20:8452`) lewat `location.state.sorotId`; state riwayat langsung dihapus supaya refresh tidak menyorot lagi.
 - 2026-12-12 — `Banner` diberi `size="sm"` (Label 13 px, ikon 18 px) untuk catatan MSG-30 di dialog Pindahkan dokter (Figma `8:1321`); label status pindah ke `src/components/ui/status-label.ts` supaya filter Status dan `StatusBadge` memakai teks yang sama.
 - 2026-12-12 — Uji pgTAP pindah dokter ditambahkan (`supabase/tests/database/01_rls_rpc.test.sql`, rencana 32): UPDATE `dokter_id` langsung ditolak, RPC memindahkan dan mencatat `log_pindah_dokter`, pasien dan riwayatnya pindah ke data dokter tujuan.
+- 2026-12-13 — Kartu ringkasan dashboard adalah tombol biasa dengan `aria-pressed`, bukan `role="tab"` (§B10.8) — dua tablist Radix untuk panel yang sama menghasilkan id ARIA ganda; deretan tab bergaris bawah tetap menjadi tablist.
+- 2026-12-13 — Tab dashboard disimpan di `?tab=baru|dalam_perawatan|menunggu_kontrol|selesai` (ganti tanpa menambah riwayat); tab default tidak ditulis ke URL. Data dashboard dimuat ulang setiap jendela kembali fokus (`refetchOnWindowFocus: 'always'`), tidak menunggu `staleTime` 30 detik.
+- 2026-12-13 — Sapaan memakai gelar + nama depan ("drg. Andi", Figma 9:1150); pagi 04.00–10.59, siang 11.00–14.59, sore 15.00–17.59, malam 18.00–03.59 jam perangkat. "Perlu ditangani" = Pasien baru + Dalam perawatan + Menunggu kontrol.
+- 2026-12-13 — Waktu relatif dihitung per hari kalender ("kemarin 23.00" = "1 hari lalu"); di hari yang sama memakai jam/menit, di atas 30 hari memakai bulan. Tanggal tanpa jam (`yyyy-MM-dd`) dibaca dengan `parseISO` sebagai tengah malam waktu perangkat.
+- 2026-12-13 — Baris kedua Menunggu kontrol ("P05 selesai pada …") diambil dari aturan yang menjadwalkan kontrol ke node itu (`hasilPemicuKontrol()` di `psa-tree.ts`), bukan ditulis di komponen — teks klinis tetap dari basis pengetahuan.

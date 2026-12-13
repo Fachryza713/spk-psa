@@ -29,8 +29,8 @@ describe('Login (FSD §3.1)', () => {
   it.each([
     ['admin', 'admin123', '/admin/users', 'Manajemen user'],
     ['resepsionis', 'resep123', '/resepsionis/pasien', 'Data pasien'],
-    ['drg.andi', 'dokter123', '/dokter', 'Dashboard pasien'],
-    ['drg.sinta', 'dokter123', '/dokter', 'Dashboard pasien'],
+    ['drg.andi', 'dokter123', '/dokter', /^Selamat (pagi|siang|sore|malam), drg\. Andi$/],
+    ['drg.sinta', 'dokter123', '/dokter', /^Selamat (pagi|siang|sore|malam), drg\. Sinta$/],
   ])('%s masuk ke halaman awal perannya', async (username, password, tujuan, judul) => {
     const { user, lokasi } = renderApp('/login');
     await isiDanMasuk(user, username, password);

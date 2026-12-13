@@ -30,6 +30,45 @@ export async function getPasien(id: string): Promise<PasienView | null> {
 }
 
 // ---------------------------------------------------------------------------
+// Dashboard dokter (FSD §6)
+// ---------------------------------------------------------------------------
+
+/** Kolom baris dashboard dokter: identitas singkat, status, ringkasan kasus, langkah terakhir. */
+// Satu literal (bukan gabungan string) supaya supabase-js bisa menurunkan tipe barisnya.
+const KOLOM_DASHBOARD =
+  'id, no_rm, nama, gigi, keluhan, created_at, status, current_node, siklus, jalur, kunjungan_ke, jadwal_kontrol, kasus_updated_at, kasus_selesai, langkah_terakhir_node_id, langkah_terakhir_tindakan_id, langkah_terakhir_at';
+
+export type PasienDashboard = Pick<
+  PasienView,
+  | 'id'
+  | 'no_rm'
+  | 'nama'
+  | 'gigi'
+  | 'keluhan'
+  | 'created_at'
+  | 'status'
+  | 'current_node'
+  | 'siklus'
+  | 'jalur'
+  | 'kunjungan_ke'
+  | 'jadwal_kontrol'
+  | 'kasus_updated_at'
+  | 'kasus_selesai'
+  | 'langkah_terakhir_node_id'
+  | 'langkah_terakhir_tindakan_id'
+  | 'langkah_terakhir_at'
+>;
+
+/**
+ * Semua pasien dokter yang login dalam satu query (FR-DSB-01). RLS v_pasien hanya
+ * mengembalikan pasien dokter ini; pengelompokan per tab dilakukan di klien.
+ */
+export async function listPasienDokter(): Promise<PasienDashboard[]> {
+  const rows = ambilData(await supabase.from('v_pasien').select(KOLOM_DASHBOARD));
+  return rows as PasienDashboard[];
+}
+
+// ---------------------------------------------------------------------------
 // Data pasien resepsionis (FSD §5.1)
 // ---------------------------------------------------------------------------
 
