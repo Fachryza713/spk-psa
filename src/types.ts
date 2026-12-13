@@ -57,6 +57,19 @@ export type RiwayatEntry = Omit<Tables<'riwayat_entry'>, 'input' | 'rule_id' | '
 /** Log pindah dokter (FSD §10.6). */
 export type LogPindahDokter = Tables<'log_pindah_dokter'>;
 
+/** Nama user dari tabel profiles. `deleted_at` terisi jika akun sudah dihapus admin (soft delete). */
+export type NamaAkun = Pick<User, 'nama' | 'deleted_at'>;
+
+/** Entri riwayat untuk rekam medis, beserta nama dokter yang mengisinya (FSD §9.1). */
+export type EntriRekamMedis = RiwayatEntry & { dokter: NamaAkun | null };
+
+/** Log pindah dokter untuk rekam medis, beserta nama dokter asal, tujuan, dan user pemindah. */
+export type LogPindahRekamMedis = Pick<LogPindahDokter, 'id' | 'created_at'> & {
+  dari: NamaAkun | null;
+  ke: NamaAkun | null;
+  oleh: NamaAkun | null;
+};
+
 // ---------------------------------------------------------------------------
 // View v_pasien
 // ---------------------------------------------------------------------------

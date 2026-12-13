@@ -103,6 +103,12 @@
   }
 }
 
+/* Cetak (FR-RM-06): A4, satu kolom tanpa sidebar, topbar, dan tombol. */
+@page {
+  size: A4;
+  margin: 16mm 14mm;
+}
+
 @media print {
   aside,
   header,
@@ -112,5 +118,8 @@
 
   body {
     background: var(--surface);
+    /* Chip kode dan badge memakai latar berwarna; tanpa ini browser membuangnya saat cetak. */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

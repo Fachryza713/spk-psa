@@ -22,6 +22,11 @@ export function formatTanggalSingkat(iso: string): string {
   return format(baca(iso), 'd MMM yyyy', { locale: id });
 }
 
+/** Jam entri rekam medis, misal "09.10" (A6.7). */
+export function formatJam(iso: string): string {
+  return format(baca(iso), 'HH.mm');
+}
+
 /** Hari dan tanggal lengkap, misal "Senin, 7 Desember 2026" (sapaan dashboard, Figma 9:1150). */
 export function formatTanggalPanjang(d: Date): string {
   return format(d, 'EEEE, d MMMM yyyy', { locale: id });

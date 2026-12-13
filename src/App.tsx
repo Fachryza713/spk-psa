@@ -8,6 +8,7 @@ import { Forbidden } from './routes/Forbidden';
 import { Users } from './routes/admin/Users';
 import { Dashboard } from './routes/dokter/Dashboard';
 import { Perawatan } from './routes/dokter/Perawatan';
+import { RekamMedis } from './routes/dokter/RekamMedis';
 import { DataPasien } from './routes/resepsionis/Pasien';
 import { PasienBaru } from './routes/resepsionis/PasienBaru';
 import { Login } from './routes/Login';
@@ -31,9 +32,7 @@ const HALAMAN: Record<RutePath, ReactElement> = {
   '/resepsionis/pasien/baru': <PasienBaru />,
   '/dokter': <Dashboard />,
   '/dokter/pasien/:id/perawatan': <Perawatan />,
-  '/dokter/pasien/:id/rekam-medis': (
-    <Segera judul="Rekam medis" prompt="11" breadcrumbs={[DASHBOARD, { label: 'Rekam medis' }]} />
-  ),
+  '/dokter/pasien/:id/rekam-medis': <RekamMedis />,
   '/dokter/pasien/:id/hasil': (
     <Segera judul="Hasil akhir" prompt="12" breadcrumbs={[DASHBOARD, { label: 'Hasil akhir' }]} />
   ),

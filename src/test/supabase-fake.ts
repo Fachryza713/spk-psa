@@ -3,7 +3,8 @@
 //   vi.mock('@/lib/supabase', () => import('@/test/supabase-fake'));
 //
 // Meniru bagian supabase-js yang dipakai aplikasi: Auth (sesi, login, logout, event perubahan
-// sesi), query sederhana (select dengan count/head, eq, is, or dengan ilike, order,
+// sesi), query sederhana (select dengan count/head dan embed `alias:tabel!fk(kolom)`, eq, is, or
+// dengan ilike, order,
 // maybeSingle, single), insert dan rpc (hasilnya diatur test lewat `penulis` dan `prosedur`),
 // dan Edge Function (functions.invoke, isinya diatur test lewat `fungsi`). RLS v_pasien ditiru:
 // dokter hanya melihat pasiennya sendiri.
@@ -116,6 +117,35 @@ function kondisiOr(teks: string): (r: Row) => boolean {
   return (r) => re.test(String(r[kolom] ?? ''));
 }
 
+/** Embed PostgREST `alias:tabel!nama_fkey(kolom, ...)` di daftar kolom select. */
+const POLA_EMBED = /([a-z_]+):([a-z_]+)!([a-z_]+)\(([^)]*)\)/g;
+
+/**
+ * Isi embed to-one seperti PostgREST: kolom FK diturunkan dari nama constraint bawaan Postgres
+ * (`{tabel}_{kolom}_fkey`), baris tujuan dicari lewat `id`, hanya kolom yang diminta.
+ */
+function isiEmbed(
+  rows: Row[],
+  kolom: string,
+  tabel: string,
+  ambil: (tabel: string) => Row[],
+): Row[] {
+  const embed = [...kolom.matchAll(POLA_EMBED)];
+  if (embed.length === 0) return rows;
+  return rows.map((row) => {
+    const hasil: Row = { ...row };
+    for (const [, alias = '', tujuan = '', fk = '', daftar = ''] of embed) {
+      const kolomFk = fk.replace(`${tabel}_`, '').replace(/_fkey$/, '');
+      const target = ambil(tujuan).find((r) => r.id === row[kolomFk]);
+      const kolomTujuan = daftar.split(',').map((k) => k.trim());
+      hasil[alias] = target
+        ? Object.fromEntries(kolomTujuan.map((k) => [k, target[k] ?? null]))
+        : null;
+    }
+    return hasil;
+  });
+}
+
 class QueryFake implements PromiseLike<Hasil<Row[]>> {
   private error: Hasil<null>['error'] = null;
   private head = false;
@@ -123,10 +153,14 @@ class QueryFake implements PromiseLike<Hasil<Row[]>> {
   constructor(
     private rows: Row[],
     private readonly tulis?: (row: Row) => Hasil<Row | null>,
+    private readonly sumber?: { tabel: string; ambil: (tabel: string) => Row[] },
   ) {}
 
-  select(_kolom?: string, opsi?: { count?: string; head?: boolean }): this {
+  select(kolom?: string, opsi?: { count?: string; head?: boolean }): this {
     this.head = opsi?.head ?? false;
+    if (kolom && this.sumber) {
+      this.rows = isiEmbed(this.rows, kolom, this.sumber.tabel, this.sumber.ambil);
+    }
     return this;
   }
 
@@ -400,10 +434,14 @@ class SupabaseFake {
       if (table === 'v_pasien' && this.peranSaatIni() === 'dokter') {
         rows = rows.filter((r) => r.dokter_id === this.session?.user.id);
       }
-      return new QueryFake(rows, (row) => {
-        this.insertCalls.push({ table, row });
-        return this.penulis(table, row);
-      });
+      return new QueryFake(
+        rows,
+        (row) => {
+          this.insertCalls.push({ table, row });
+          return this.penulis(table, row);
+        },
+        { tabel: table, ambil: (t) => this.tables[t] ?? [] },
+      );
     },
   };
 }

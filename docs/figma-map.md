@@ -602,3 +602,39 @@ Hasil dicek di browser (1440 px, Supabase asli, `drg.andi`), lalu data demo dipu
 | A6.6 keadaan 4: "7 Mei 2027" | Tanggal singkat "11 Mei 2027" (`d MMM yyyy`) | Format sama dengan dashboard dan toast MSG-37. |
 | Setelah mengakhiri kunjungan dari kartu jadwal | `/dokter` dengan tab default | FSD §7.7 hanya menyebut `/dokter`; tab tidak dipaksa ke Menunggu kontrol. |
 | Tombol demo kontrol | Berlaku sampai halaman ditutup atau di-refresh | Tombol demo hanya memperlihatkan kartu pemeriksaan; tidak mengubah data. |
+
+## Hasil prompt 11
+
+Tanggal 2026-12-13. Rekam medis per pasien.
+
+### Sumber Figma
+
+Kuota Figma MCP masih habis: `get_screenshot` `16:1999` ditolak (batas panggilan paket Starter). **Belum terbaca:** `16:1999` (Rekam medis Web), `25:17879` (tampilan cetak A4), `43:23058` (kosong, Mobile). Dibangun dari UI-UX §A6.7, §B10.19, DESIGN.md §3.7, FSD §9.1, dan EmptyState `20:8815` yang sudah dipakai sebelumnya. Cocokkan ulang dengan ketiga frame saat kuota kembali.
+
+Hasil dicek di browser (1440 px, Supabase asli), lalu data demo dipulihkan dengan `npm run seed`:
+
+- `drg.andi` → rekam medis Siti: identitas lengkap, Siklus 1, Kunjungan 1 (7 langkah P01 → P05, catatan di baris kedua) dan Kunjungan 2 (P05 R10 T04), titik amber untuk langkah bertindakan.
+- Resepsionis memindahkan Siti ke `drg.sinta` (RPC `pindah_dokter`) → `drg.sinta` membuka rekam medis Siti: langkah lama tetap atas nama drg. Andi Wijaya, baris log "Dipindahkan dari drg. Andi Wijaya ke drg. Sinta Maharani oleh Rina Wulandari · 13 Des 2026" di akhir Kunjungan 2, dokter saat ini drg. Sinta Maharani.
+- Budi (belum ada langkah) → MSG-41 + "Mulai perawatan".
+- Cetak (Chrome `printToPDF`, A4): kop logo + "SPK PSA — Rekam Medis" + no. RM + tanggal cetak, satu kolom, tanpa sidebar, topbar, dan tombol; judul kunjungan tidak terpisah dari barisnya di pergantian halaman.
+
+### Yang dibangun dan sumbernya
+
+| Elemen | Kode | Sumber tampilan |
+|---|---|---|
+| Tautan kembali ghost sm "← Perawatan" / "← Hasil akhir", judul `text-display` "Rekam medis · {nama}", tombol secondary "Cetak" (ikon `Printer`) | `routes/dokter/RekamMedis.tsx` | A6.7 |
+| Kartu "Identitas pasien": grid 4 kolom (No. RM mono, tanggal lahir + umur, jenis kelamin, gigi, telepon, dokter saat ini, badge status, mulai perawatan; alamat dan keluhan 2 kolom) | `components/rekam-medis/IdentitasPasien.tsx` | A6.7, FSD §9.1 |
+| Kartu per siklus: heading `text-heading` + badge Gagal/Diulang/Berhasil; subheading kunjungan `text-label` `ink-muted` + tanggal; garis kiri 2 px `border`; titik 10 px `action`/`primary` | `components/rekam-medis/TimelineRekamMedis.tsx` | §B10.19, DESIGN.md §3.7 |
+| Baris entri: jam `text-caption` tabular-nums · "Perawatan n" · chip P · ringkasan input · chip R · chip T · nama dokter (kanan); catatan `text-caption` `ink-muted` di baris kedua, sejajar chip P | `TimelineRekamMedis.tsx` | §B10.19 |
+| Baris log pindah: titik `border-strong`, ikon `ArrowLeftRight`, teks miring `ink-subtle` | `TimelineRekamMedis.tsx` | §B10.19 |
+| Kosong: EmptyState ikon `ClipboardList`, MSG-41, tombol primary "Mulai perawatan" | `RekamMedis.tsx` | `20:8815`, FSD §9.1 |
+| Kop cetak: logo mark 32 px, "SPK PSA — Rekam Medis", No. RM, "Dicetak {tanggal}" | `RekamMedis.tsx`, `index.css` | prompt 11, FR-RM-06 |
+
+### Perbedaan dan pilihan yang sengaja dipertahankan
+
+| Dokumen | Kode | Alasan |
+|---|---|---|
+| DESIGN.md §3.6: header pasien sticky juga di rekam medis | Judul halaman A6.7 + kartu identitas | A6.7 lebih spesifik untuk layar ini; identitas lengkap sudah ada di kartu, dan tombol "Rekam medis" di header sticky tidak berguna di halaman ini. |
+| A6.7: identitas satu baris | Kartu dengan grid label–nilai | FSD §9.1 meminta semua field pasien (termasuk telepon, alamat, keluhan); satu baris tidak muat. |
+| §B10.19: baris log pindah tanpa tanggal | Tanggal singkat di akhir kalimat log | Log bisa terjadi di hari lain dari kunjungan tempatnya disisipkan. |
+| A6.7: jam "09.10" | `HH.mm` zona perangkat | Sama dengan contoh; zona perangkat sama dengan tampilan waktu lain di aplikasi. |

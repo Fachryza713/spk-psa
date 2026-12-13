@@ -70,6 +70,7 @@ src/
     resepsionis/              # skema-pasien (zod V-01..V-09), PetaGigi, PindahDokterDialog, kunci query
     dokter/                   # dashboard.ts (kelompok per tab, urutan, sapaan), kunci query
     perawatan/                # stepper.ts (status P01–P07), panel.ts (panel aktif, BR-08/09), simpan.ts (evaluate → entri + patch), kontrol.ts (label kontrol, V-10), kunci query
+    rekam-medis/              # group.ts (siklus → kunjungan → baris, log pindah, badge siklus), kunci query
   knowledge/
     psa-tree.ts               # basis pengetahuan: node P, tindakan T, aturan R (SATU-SATUNYA sumber)
     perawatan-map.ts          # mapping node → perawatan ke-1..8 (asumsi A2)
@@ -87,10 +88,10 @@ src/
     ui/                       # Button, Badge, Chip, Card, Dialog, Sheet, Input, Select, RadioCard, Segmented, Toast, Table, EmptyState
     layout/                   # AppShell, AppLayout (route layout + dialog Keluar), Sidebar, Topbar, RequireRole
     perawatan/                # Stepper, KartuPemeriksaan, KartuRekomendasi, KartuJadwalKontrol, HeaderPasien
-    rekam-medis/              # Timeline, TimelineEntry
+    rekam-medis/              # IdentitasPasien, TimelineRekamMedis (BarisEntri, BarisPindah)
   lib/
     supabase.ts               # client browser (kunci publik saja)
-    db/                       # fungsi bertipe per domain: pasien.ts, kasus.ts, users.ts, admin.ts (Edge Function)
+    db/                       # fungsi bertipe per domain: pasien.ts, kasus.ts, rekam-medis.ts, users.ts, admin.ts (Edge Function)
     errors.ts                 # error Supabase/Postgres → pesan Bahasa Indonesia
     pesan.ts                  # teks katalog pesan FSD §11 (MSG-xx), ditambah @shared/pesan
     auth-email.ts             # re-export @shared/auth-email
@@ -337,3 +338,9 @@ Catat di sini keputusan yang diambil saat implementasi, satu baris per keputusan
 - 2026-12-13 — Kartu jadwal kontrol: input date dengan `min` hari ini; MSG-36 langsung tampil saat tanggal diubah ke masa lalu dan tombol tidak memanggil RPC; tombol nonaktif jika tanggal dikosongkan (tidak ada pesan wajib di katalog). Server tetap memvalidasi V-10 dengan zona Asia/Jakarta. Tanggal di MSG-33/MSG-37 memakai format singkat `d MMM yyyy`.
 - 2026-12-13 — Selama permintaan simpan, konfirmasi, atau akhiri kunjungan berjalan, semua tombol aksi halaman perawatan (termasuk "Akhiri kunjungan" di header) nonaktif.
 - 2026-12-13 — Logo resmi dipakai lewat `components/ui/Logo.tsx` (PNG di `public/brand`, tidak digambar ulang). Sidebar dan login memakai `mark` (dekoratif, `alt=""`, karena berdampingan dengan teks "SPK PSA"); `full` tidak dipakai di sidebar/topbar karena terlalu tinggi. Logo dibuat untuk latar terang: di latar primary (panel login) tetap di dalam kotak putih. `width`/`height` eksplisit mencegah pergeseran layout.
+- 2026-12-13 — Rekam medis membaca riwayat dengan join `profiles!riwayat_entry_dokter_id_fkey(nama, deleted_at)` dan log pindah dengan join tiga FK ke profiles, lewat `src/lib/db/rekam-medis.ts`. Akun yang dihapus admin tetap tampil dengan "(akun nonaktif)" (`namaAkun()`).
+- 2026-12-13 — Log pindah dokter disisipkan ke kunjungan langkah terakhir sebelum waktunya (log yang lebih awal dari semua langkah masuk ke awal kunjungan pertama). Barisnya menulis tanggal lengkap karena log bisa terjadi di hari lain dari kunjungan tempatnya disisipkan. Pasien tanpa langkah menampilkan MSG-41 dan, jika ada, daftar log pindah di bawahnya.
+- 2026-12-13 — Badge heading siklus memakai prioritas FSD §9.1: R14 Gagal (`danger`), R12 Diulang (`muted`, ikon `RotateCcw`), R13 Berhasil (`success`). Siklus yang berjalan tanpa badge. Satu kartu per siklus.
+- 2026-12-13 — Layout rekam medis mengikuti A6.7 (tautan kembali "← Perawatan" atau "← Hasil akhir" untuk kasus selesai, judul "Rekam medis · {nama}", tombol "Cetak"), bukan header pasien sticky halaman perawatan.
+- 2026-12-13 — Cetak (FR-RM-06): `@page` A4, AppShell memakai varian `print:` (tanpa min-width, padding, dan max-width), `print-color-adjust: exact` supaya warna chip dan badge ikut tercetak, kop dengan logo mark 32 px hanya saat cetak (bukan elemen `<header>`, karena `header` disembunyikan saat cetak). Footer disclaimer tetap ikut tercetak.
+- 2026-12-13 — "Mulai perawatan" di rekam medis kosong memanggil RPC `mulai_perawatan` (mengembalikan kasus yang sudah ada jika ada), lalu membuka halaman perawatan, sama dengan tombol dashboard.

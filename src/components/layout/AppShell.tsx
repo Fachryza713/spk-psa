@@ -35,7 +35,7 @@ export function AppShell({
   children,
 }: AppShellProps) {
   return (
-    <div className="flex min-h-screen min-w-app bg-bg">
+    <div className="flex min-h-screen min-w-app bg-bg print:block print:min-h-0 print:min-w-0 print:bg-surface">
       <a
         href="#konten"
         className="sr-only rounded-sm bg-surface px-4 py-2 text-label-strong text-primary shadow-overlay focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-toast focus:shadow-focus"
@@ -59,8 +59,8 @@ export function AppShell({
           Gunakan layar minimal 1024 px untuk pengalaman terbaik
         </p>
         <Topbar breadcrumbs={breadcrumbs} userName={userName} roleLabel={ROLE_LABEL[role]} />
-        <main id="konten" tabIndex={-1} className="flex-1 p-8 outline-none">
-          <div className="mx-auto max-w-content">{children}</div>
+        <main id="konten" tabIndex={-1} className="flex-1 p-8 outline-none print:p-0">
+          <div className="mx-auto max-w-content print:max-w-none">{children}</div>
         </main>
         <footer className="border-t border-border px-8">
           <p className="mx-auto flex h-12 max-w-content items-center text-caption text-ink-subtle">
