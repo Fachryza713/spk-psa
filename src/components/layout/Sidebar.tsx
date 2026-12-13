@@ -2,6 +2,7 @@ import { LogOut } from 'lucide-react';
 import type { ReactElement, ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Badge } from '@/components/ui/Badge';
+import { Logo } from '@/components/ui/Logo';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { cn } from '@/lib/cn';
 import { useMediaQuery } from '@/lib/useMediaQuery';
@@ -53,12 +54,8 @@ export function Sidebar({ role, items, onLogout, onAction, activePath }: Sidebar
   return (
     <aside className="sticky top-0 z-sidebar flex h-screen w-sidebar-collapsed shrink-0 flex-col border-r border-border bg-surface xl:w-sidebar">
       <div className="flex h-topbar shrink-0 items-center gap-3 px-4 xl:px-6">
-        <span
-          aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-sm bg-primary font-mono text-code text-on-primary xl:size-8"
-        >
-          P
-        </span>
+        {/* 40 px di mode ikon, 32 px di ≥ 1280 px; width/height = 40 px untuk rasio gambar. */}
+        <Logo variant="mark" size={40} className="h-10 w-auto xl:h-8" />
         <span className="sr-only text-heading text-ink xl:not-sr-only">SPK PSA</span>
       </div>
 

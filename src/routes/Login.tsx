@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
+import { Logo } from '@/components/ui/Logo';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 import { tujuanSetelahLogin } from '@/features/auth/akses';
 import { AKUN_DEMO, tampilkanAkunDemo, type AkunDemo } from '@/features/auth/akun-demo';
@@ -86,11 +87,12 @@ export function Login() {
       <aside className="flex w-2/5 flex-col justify-between bg-primary p-12 text-on-primary">
         <div>
           <p className="flex items-center gap-3 text-title">
+            {/* Logo dibuat untuk latar terang: di panel primary tetap di dalam kotak putih. */}
             <span
               aria-hidden="true"
-              className="flex size-10 items-center justify-center rounded-sm bg-on-primary font-mono text-code text-primary"
+              className="flex size-10 items-center justify-center rounded-sm bg-on-primary"
             >
-              P
+              <Logo variant="mark" size={28} />
             </span>
             SPK PSA
           </p>

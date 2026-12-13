@@ -10,6 +10,7 @@ import { Dialog } from '@/components/ui/Dialog';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
+import { Logo } from '@/components/ui/Logo';
 import { RadioCard } from '@/components/ui/RadioCard';
 import { RadioCardGroup } from '@/components/ui/RadioCardGroup';
 import { Segmented } from '@/components/ui/Segmented';
@@ -197,6 +198,27 @@ export function UiShowcase() {
               </li>
             ))}
           </ul>
+        </Section>
+
+        <Section id="logo" title="Logo" figma="— · public/brand">
+          <div className="flex flex-wrap items-end gap-10">
+            <Row label="mark 32 px (sidebar ≥ 1280 px)">
+              <Logo variant="mark" size={32} />
+            </Row>
+            <Row label="mark 40 px (sidebar mode ikon)">
+              <Logo variant="mark" size={40} />
+            </Row>
+            <Row label="mark 28 px di kotak putih, latar primary (login)">
+              <span className="flex size-14 items-center justify-center rounded-sm bg-primary">
+                <span className="flex size-10 items-center justify-center rounded-sm bg-on-primary">
+                  <Logo variant="mark" size={28} />
+                </span>
+              </span>
+            </Row>
+            <Row label="full 120 px">
+              <Logo variant="full" size={120} />
+            </Row>
+          </div>
         </Section>
 
         <Section id="tipografi" title="Tipografi" figma="0:1 · text styles">
