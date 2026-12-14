@@ -39,8 +39,8 @@ function barisDilalui(): string[] {
 }
 
 describe('Pohon keputusan (FR-PHN-01, FR-PHN-03)', () => {
-  it('semua peran: diagram dari basis pengetahuan dan tabel R01–R14', async () => {
-    await bukaPohon('/pohon-keputusan', 'resepsionis');
+  it('dokter: diagram dari basis pengetahuan dan tabel R01–R14', async () => {
+    await bukaPohon('/pohon-keputusan');
 
     const tabel = screen.getByRole('table', { name: /Aturan basis pengetahuan R01–R14/ });
     expect(within(tabel).getAllByRole('row')).toHaveLength(1 + 14);
@@ -61,8 +61,12 @@ describe('Pohon keputusan (FR-PHN-01, FR-PHN-03)', () => {
     expect(screen.queryByRole('region', { name: 'Sorotan jalur pasien' })).not.toBeInTheDocument();
   });
 
-  it('?pasien untuk peran selain dokter diabaikan', async () => {
-    await bukaPohon(`/pohon-keputusan?pasien=${ID_PASIEN.siti}`, 'resepsionis');
+  it('peran selain dokter tidak bisa membuka pohon keputusan, termasuk dengan ?pasien', async () => {
+    supabaseFake.sesiAktif(idDemo('resepsionis'));
+    const { lokasi } = renderApp(`/pohon-keputusan?pasien=${ID_PASIEN.siti}`);
+
+    expect(await screen.findByRole('heading', { name: 'Akses ditolak' })).toBeInTheDocument();
+    expect(lokasi()).toBe('/403');
     expect(screen.queryByRole('region', { name: 'Sorotan jalur pasien' })).not.toBeInTheDocument();
     expect(supabaseFake.rpcCalls).toHaveLength(0);
   });

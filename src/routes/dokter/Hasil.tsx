@@ -105,7 +105,8 @@ function HasilAkhir({ pasien, kasus, status, riwayat }: HasilAkhirProps) {
     onError: (error) => {
       setDialogSiklus(false);
       toast({ variant: 'error', message: pesanError(error) });
-      void queryClient.invalidateQueries({ queryKey: kunciPasien(pasien.id) });
+      // Status mungkin berubah di tempat lain: muat ulang pasien ini dan dashboard (prompt 17).
+      void queryClient.invalidateQueries({ queryKey: KUNCI_PASIEN });
     },
   });
 

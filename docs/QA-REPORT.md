@@ -118,3 +118,44 @@ Hasil akhir: **0 pelanggaran** (semua tingkat) di 29 keadaan, dan console `@axe-
 | `npm run test` | 42 file, 398 test lulus |
 | `npm run build` | Lulus (peringatan ukuran chunk utama > 500 kB, sudah ada sejak prompt sebelumnya; React Flow dipisah ke chunk sendiri) |
 | `npm run test:e2e` | 19 dari 21 lulus; 2 gagal karena Edge Function belum di-deploy (kriteria 2, demo langkah 2) |
+
+## Perbaikan UI/UX (prompt 17)
+
+Tanggal uji: 2026-12-14. Tiga temuan review desain kelompok pada file Figma asli (`TeQRaFNm3G2NjqFpUJBojx`). Spesifikasi diambil dari teks prompt 17, karena salinan Figma `s2zTfXzqQLVN59hVgVj1KG` belum diperbarui (lihat `docs/figma-map.md` § Hasil prompt 17). Dokumen diperbarui lebih dulu: FSD §2.1, BR-06, §5.1, §5.3, §11 (MSG-52); PRD F10 dan §10; SRS §2.3, §3.2.9, FR-PSN-06; USER-WORKFLOW UC-09, UC-17, diagram use case dan alur resepsionis; UI-UX-DESIGN-SYSTEM §A3–A4; DESIGN.md tabel menu; AGENT.md §12.
+
+### Temuan
+
+| # | Temuan | Perbaikan | Bukti | Status |
+|---|---|---|---|---|
+| 1 | Pohon keputusan tampil untuk admin dan resepsionis | Menu admin: Manajemen user, Tentang, grup "DATA DEMO" (Reset data demo). Menu resepsionis: Data pasien, Daftarkan pasien, Tentang. `RUTE` `/pohon-keputusan` → `['dokter']`. Tautan "Jalur di pohon" hanya ada di halaman dokter | `menu.test.ts` (label per peran, grup), `akses.test.ts` (`bolehDibuka` admin/resepsionis = false, `?redirect`), `RequireRole.test.tsx` (admin dan resepsionis → `/403`, isi sidebar per peran), `Login.test.tsx` (admin + `?redirect=/pohon-keputusan` → `/admin/users`), `PohonKeputusan.test.tsx` (dokter tetap bisa, sorotan jalur tetap). Chrome 1440/1024 px: admin membuka `/pohon-keputusan` → `/403` | Lulus |
+| 2 | Pasien selesai masih bisa dipindahkan | Data pasien: status berhasil/gagal menampilkan "Tidak dapat dipindah" (`text-caption`, `ink-subtle`), tanpa tombol. Migration `0006_pindah_dokter_selesai.sql`: `pindah_dokter` menolak kasus berhasil/gagal dengan MSG-52 (`P0001`, hint `spk_psa`, detail `MSG-52`). Dialog: penolakan MSG-52 → toast, dialog ditutup, daftar dimuat ulang | `Pasien.test.tsx` (Dewi dan Rizky tanpa tombol + teks; Rizky setelah siklus baru bisa dipindah; RPC menolak MSG-52 → dialog tertutup dan baris berganti teks setelah daftar dimuat ulang), `errors.test.ts` (pemetaan `details`), pgTAP `02_pindah_dokter_selesai.test.sql` (12 uji: berhasil/gagal ditolak, dokter dan log tidak berubah, dalam perawatan dan baru tetap bisa, gagal → siklus baru → bisa dipindah, hak eksekusi tetap) | Lulus (lokal) |
+| 3 | Angka dashboard dokter berubah saat pindah tab | Kartu, label tab, isi tab, dan subjudul sudah dari satu `kelompokkanPasien()` (diberi komentar invarian). Semua aksi sukses yang mengubah status sudah menginvalidasi `KUNCI_PASIEN`; jalur error simpan/konfirmasi/akhiri kunjungan dan siklus baru kini juga menginvalidasi `KUNCI_PASIEN` (sebelumnya hanya kunci pasien itu) | `Dashboard.test.tsx`: dengan Nur Aini (2/1/1/0) angka kartu = label tab = jumlah baris, tetap sama setelah keempat tab dan keempat kartu diklik, tanpa panggilan baru. Alur Mulai perawatan Nur Aini → P01 Bersih → Akhiri kunjungan → kembali ke dashboard dengan `staleTime` produksi (30 detik): kartu dan tab berubah serentak ke 1/2/1/0. Uji ini gagal jika invalidasi di halaman perawatan dihapus (sudah dicoba) | Lulus |
+
+### Kriteria PRD §12 yang diuji ulang
+
+| # | Langkah | Hasil | Status |
+|---|---|---|---|
+| 1 | `npx playwright test e2e/penerimaan.spec.ts -g "K1:\|K4:"` — K1: login keempat akun demo + password salah | Halaman awal benar; MSG-03 untuk password salah | Lulus |
+| 4 | K4: resepsionis memindahkan Ahmad Fauzi (menunggu kontrol) ke `drg.sinta` | Toast MSG-31; pasien dan riwayatnya pindah | Lulus |
+
+Uji e2e berjalan terhadap project Supabase yang di-link, yang **belum** memakai migration `0006` (belum di-push, menunggu persetujuan). K1 dan K4 tidak bergantung pada migration itu. Setelah `npx supabase db push`, jalankan `npx supabase test db --remote --yes` untuk memastikan pgTAP juga lulus di project.
+
+### Tampilan dan aksesibilitas
+
+- Chrome 1440, 1280, dan 1024 px: label "DATA DEMO" tampil di sidebar ≥ 1280 px; di mode ikon grup dipisah garis dan labelnya hanya untuk pembaca layar (daftar diberi nama "Data demo"). "Tidak dapat dipindah" satu baris di ketiga lebar, tanpa gulir horizontal.
+- Kontras `ink-subtle`: 4,91:1 di `surface`, 4,60:1 di `bg` (baris hover).
+- axe-core 4 keadaan (admin dan Data pasien, 1440 dan 1024 px): **0 pelanggaran**.
+- Catatan, tidak diubah: di 1024 px kolom Nama Data pasien sempit (nama dan no. RM terbungkus) karena kolom lain berlebar tetap; teks baru menambah sekitar 10 px pada kolom aksi.
+
+### Gerbang
+
+| Gerbang | Hasil |
+|---|---|
+| `npx prettier --check .` | Lulus |
+| `npm run lint` | Lulus, 0 masalah |
+| `npm run typecheck` | Lulus |
+| `npm run test` | 43 file, 420 test lulus |
+| `npm run build` | Lulus (peringatan ukuran chunk sama seperti sebelumnya) |
+| `npm run cek:pesan` | 40 pesan sama persis dengan katalog (MSG-52 baru) |
+| `npx supabase test db` (lokal, Docker, setelah `supabase db reset` lokal 0001–0006) | 2 file, 44 test lulus |
+| `npx supabase test db --remote` | Belum dijalankan: menunggu `supabase db push` |

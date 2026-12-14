@@ -5,7 +5,7 @@
 | File Figma | `SPK PSA — Desain Antarmuka (Web & Mobile)` (salinan) |
 | URL yang dipakai | https://www.figma.com/design/s2zTfXzqQLVN59hVgVj1KG/SPK-PSA-%E2%80%94-Desain-Antarmuka--Web---Mobile---Copy---Copy- |
 | fileKey | `s2zTfXzqQLVN59hVgVj1KG` |
-| File asli | `TeQRaFNm3G2NjqFpUJBojx` (node `5:51`). Tidak bisa dibaca Figma MCP karena hanya akses *can view*. |
+| File asli | `TeQRaFNm3G2NjqFpUJBojx` (node `5:51`). Tidak bisa dibaca Figma MCP karena hanya akses *can view*. Diperbarui 2026-12-14 setelah review desain; salinan di atas **belum** ikut diperbarui, lihat [Hasil prompt 17](#hasil-prompt-17). |
 | Dibuat | 2026-12-07, prompt 00 |
 | Cara | `get_metadata` untuk halaman `0:1`, `1:4`, `1:5`; `get_variable_defs` pada node `3:2`, `5:51`, `6:207`, `9:1020`, `10:1745`, `16:2329`, `16:2454`, `16:3157`, `17:5493`, `20:7788` |
 
@@ -764,3 +764,46 @@ Hasil dicek di browser (1440 px dan 1024 px, Supabase asli): halaman Tentang unt
 | Tombol zoom React Flow 26 px | 40 px | Target klik §B13. |
 | "Tutup sorotan" ghost (prompt 13) | `secondary` | Kontras `primary` di atas `primary-soft` 4,38:1 (< 4,5:1). |
 
+
+## Hasil prompt 17
+
+Tanggal 2026-12-14. Perbaikan UI/UX dari review desain kelompok (tiga temuan).
+
+### File asli diperbarui, salinan belum
+
+File asli `TeQRaFNm3G2NjqFpUJBojx` diperbarui 2026-12-14. Salinan `s2zTfXzqQLVN59hVgVj1KG` yang dipakai peta ini **belum** ikut diperbarui, jadi node-id dan isi frame di bawah ini belum ada di salinan. **Duplikat ulang file asli** (lalu perbarui fileKey dan node-id di peta ini) sebelum prompt berikutnya membaca frame lewat Figma MCP.
+
+Perubahan di file asli (node-id file asli):
+
+| Perubahan | Frame file asli |
+|---|---|
+| Menu sidebar admin: Manajemen user, Tentang, grup "DATA DEMO" berisi Reset data demo. Tanpa Pohon keputusan | `7:254` |
+| Menu sidebar resepsionis: Data pasien, Daftarkan pasien, Tentang. Tanpa Pohon keputusan | `8:645` |
+| Menu sidebar dokter tidak berubah: Dashboard pasien, Pohon keputusan, Tentang | `9:1020` |
+| Data pasien: baris Dewi Lestari (Berhasil) dan Rizky Pratama (Gagal) berisi teks "Tidak dapat dipindah" (12 px, Regular, `color/ink-subtle`), bukan tombol Pindahkan | `8:645` |
+| Dashboard dokter: setiap skenario punya set empat tab sendiri dengan angka yang sama. Awal (2/1/1/0): `9:1020`, `9:1150`, `9:1265`, `20:8815`. Setelah akhiri kunjungan Nur Aini (1/2/1/0): `119:11862`, `20:8673`, `119:11972`, `119:12009` | `9:*`, `20:*`, `119:*` |
+
+Figma MCP tidak dipakai di prompt ini: file asli hanya *can view* (keputusan 2026-12-07) dan kuota Starter hari ini sudah habis. Spesifikasi diambil dari teks prompt 17.
+
+### Yang dibangun dan sumbernya
+
+| Elemen | Kode | Sumber tampilan |
+|---|---|---|
+| Menu admin dan resepsionis tanpa Pohon keputusan; `/pohon-keputusan` hanya untuk dokter (peran lain → `/403`) | `components/layout/menu.ts`, `features/auth/akses.ts` | `7:254`, `8:645` (file asli) |
+| Label grup "DATA DEMO" di atas Reset data demo: `text-table-header uppercase text-ink-subtle`. Di sidebar mode ikon (< 1280 px) label hanya untuk pembaca layar, grup dipisah garis `border` | `Sidebar.tsx` (`NavItemDef.grup`) | `7:254` (file asli); gaya teks mengikuti header tabel karena frame belum terbaca |
+| Kolom aksi Data pasien: pasien berhasil/gagal menampilkan "Tidak dapat dipindah" (`text-caption text-ink-subtle`), status lain tombol Pindahkan | `routes/resepsionis/Pasien.tsx` | `8:645` (file asli) |
+| Angka kartu ringkasan, label tab, dan subjudul dashboard dari satu `kelompokkanPasien()` | `routes/dokter/Dashboard.tsx` (tidak berubah) | `9:1020`, `119:11862` dan set tab lain (file asli) |
+
+### Cek kontras
+
+| Pasangan | Rasio | Syarat | Hasil |
+|---|---|---|---|
+| `--ink-subtle` di `--surface` (baris tabel) | 4.91 | 4.5 | Lulus |
+| `--ink-subtle` di `--bg` (baris tabel saat hover) | 4.60 | 4.5 | Lulus |
+| `--ink-subtle` di `--surface` (label grup sidebar) | 4.91 | 4.5 | Lulus |
+
+### Perbedaan yang sengaja dipertahankan
+
+| Figma | Kode | Alasan |
+|---|---|---|
+| Sidebar `7:254` juga punya label seksi "MENU", subjudul merek, dan kartu user (catatan prompt 06) | Hanya label "DATA DEMO" yang ditambahkan | Prompt 17 hanya meminta grup "DATA DEMO"; tampilan lain di luar tiga temuan tidak diubah. |

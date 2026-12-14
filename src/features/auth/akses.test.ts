@@ -21,7 +21,10 @@ describe('bolehDibuka', () => {
     ['dokter', '/dokter/pasien/7b0c/rekam-medis', true],
     ['dokter', '/dokter/pasien/7b0c/hasil', true],
     ['admin', '/dokter', false],
-    ['admin', '/pohon-keputusan', true],
+    // Pohon keputusan khusus dokter (review desain 2026-12-14).
+    ['admin', '/pohon-keputusan', false],
+    ['resepsionis', '/pohon-keputusan', false],
+    ['dokter', '/pohon-keputusan', true],
     ['resepsionis', '/tentang', true],
     ['dokter', '/dokter/pasien/7b0c', false],
     ['dokter', '/403', false],
@@ -45,6 +48,14 @@ describe('tujuanSetelahLogin', () => {
 
   it('redirect milik peran lain → halaman awal peran', () => {
     expect(tujuanSetelahLogin('resepsionis', '/admin/users')).toBe('/resepsionis/pasien');
+  });
+
+  it('redirect ke pohon keputusan hanya dipakai dokter', () => {
+    expect(tujuanSetelahLogin('admin', '/pohon-keputusan')).toBe('/admin/users');
+    expect(tujuanSetelahLogin('resepsionis', '/pohon-keputusan')).toBe('/resepsionis/pasien');
+    expect(tujuanSetelahLogin('dokter', '/pohon-keputusan?pasien=abc')).toBe(
+      '/pohon-keputusan?pasien=abc',
+    );
   });
 
   it.each(['//evil.example/dokter', 'https://evil.example/dokter', '/\\evil.example', 'dokter'])(

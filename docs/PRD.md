@@ -206,7 +206,7 @@ Prioritas: **P0** wajib untuk demo, **P1** sebaiknya ada, **P2** opsional.
 - Pesan kesalahan inline per field untuk form tambah pasien dan tambah user yang tidak lengkap.
 - Tombol submit tetap aktif. Validasi jalan saat submit dan saat field ditinggalkan (on blur), lalu fokus pindah ke field pertama yang error.
 
-### F10. Visualisasi pohon keputusan (Semua peran login) — P1
+### F10. Visualisasi pohon keputusan (Dokter) — P1
 
 - Halaman yang menggambar pohon P01–P07 dan T01–T06 lengkap dengan panah dan label hasil.
 - Bila dibuka dari halaman perawatan pasien, jalur yang sudah dilalui pasien di-highlight.
@@ -315,7 +315,7 @@ interface LogPindahDokter {
 | `/dokter/pasien/:id/perawatan` | Dokter | Petunjuk perawatan per tahap (inti SPK) |
 | `/dokter/pasien/:id/rekam-medis` | Dokter | Timeline riwayat perawatan |
 | `/dokter/pasien/:id/hasil` | Dokter | Hasil akhir PSA |
-| `/pohon-keputusan` | Semua (login) | Visualisasi pohon keputusan |
+| `/pohon-keputusan` | Dokter | Visualisasi pohon keputusan |
 | `/tentang` | Semua (login) | Info TA acuan, kategori CDSS, disclaimer, fitur pengembangan |
 | `/403` | — | Akses ditolak |
 

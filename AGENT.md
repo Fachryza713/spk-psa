@@ -66,7 +66,7 @@ src/
   features/
     auth/                     # AuthProvider + useAuth, akses.ts (route → peran, ?redirect), akun-demo.ts
     admin/                    # TambahUserSheet, ResetDemoDialog, kunci query daftar user
-    resepsionis/              # skema-pasien (zod V-01..V-09), PetaGigi, PindahDokterDialog, kunci query
+    resepsionis/              # skema-pasien (zod V-01..V-09), PetaGigi, PindahDokterDialog, pindah.ts (BR-06), kunci query
     dokter/                   # dashboard.ts (kelompok per tab, urutan, sapaan), kunci query
     perawatan/                # stepper.ts (status P01–P07), panel.ts (panel aktif, BR-08/09), simpan.ts (evaluate → entri + patch), kontrol.ts (label kontrol, V-10), kunci query
     rekam-medis/              # group.ts (siklus → kunjungan → baris, log pindah, badge siklus), kunci query
@@ -363,3 +363,6 @@ Catat di sini keputusan yang diambil saat implementasi, satu baris per keputusan
 - 2026-12-14 — Target klik: tombol zoom React Flow (26 px) dan tutup toast (24 px) diperbesar ke 40 px; tombol ikon 36 px dari komponen Figma dan tombol peta gigi 26 px dibiarkan (dicatat di `docs/QA-REPORT.md`).
 - 2026-12-14 — Uji e2e Playwright memakai Chrome terpasang (`channel: 'chrome'`), satu worker; setiap file menjalankan `npm run seed` di `beforeAll` dan `globalTeardown` mengisi ulang data demo, karena uji mengubah data project Supabase yang sama dengan demo.
 - 2026-12-14 — Keterbatasan keamanan di halaman Tentang dan README ditulis sesuai backend Supabase (sesi di localStorage, password demo, RLS belum diaudit), karena rumusan NFR-SEC-04 ("password tanpa hash, data di browser") berasal dari rencana localStorage dan tidak berlaku lagi.
+- 2026-12-14 — Pohon keputusan khusus dokter: menu admin dan resepsionis tanpa Pohon keputusan, `RUTE` `/pohon-keputusan` hanya `['dokter']` (peran lain → `/403`) — hasil review desain kelompok
+- 2026-12-14 — BR-06 baru: pasien berstatus berhasil atau gagal tidak dapat dipindahkan (teks "Tidak dapat dipindah" di Data pasien, RPC `pindah_dokter` menolak dengan MSG-52 lewat migration `0006`); pasien gagal yang memulai siklus baru boleh dipindahkan lagi — hasil review desain kelompok
+- 2026-12-14 — Error RPC yang teksnya ada di katalog FSD §11 membawa id pesan di `detail` (`raise … detail = 'MSG-52'`); `errors.ts` memetakan id itu ke konstanta `pesan.ts` dan menyimpannya di `AppError.pesanId`, supaya UI bisa bereaksi tanpa membandingkan teks. `pindah_dokter` mengunci baris kasus `for share` setelah baris pasien, supaya status yang dicek tidak berubah di tengah pemindahan.

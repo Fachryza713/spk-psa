@@ -94,6 +94,8 @@ export function Dashboard() {
     queryFn: listPasienDokter,
     refetchOnWindowFocus: 'always',
   });
+  // Satu sumber angka: kartu ringkasan, label tab, isi tab, dan subjudul "{n} pasien perlu
+  // ditangani" semuanya dari `kelompok`. Pindah tab atau klik kartu hanya mengubah ?tab=.
   const kelompok = useMemo(() => kelompokkanPasien(daftar.data ?? []), [daftar.data]);
   const tab = bacaTab(params.get('tab')) ?? tabDefault(kelompok);
 

@@ -106,10 +106,13 @@ function RuangPerawatan({ pasien, kasus, riwayat }: RuangPerawatanProps) {
   const [isiKontrolSekarang, setIsiKontrolSekarang] = useState(false);
   const [dialogAkhiri, setDialogAkhiri] = useState(false);
 
+  // KUNCI_PASIEN mencakup pasien ini (kasus, riwayat) dan dashboard dokter: setelah aksi yang
+  // mengubah status, angka dashboard sudah baru saat dokter kembali (prompt 17).
   const muatUlang = () => queryClient.invalidateQueries({ queryKey: KUNCI_PASIEN });
   const gagalSimpan = (error: unknown) => {
     toast({ variant: 'error', message: pesanError(error) });
-    void queryClient.invalidateQueries({ queryKey: kunciPasien(id) });
+    // Penolakan RPC biasanya berarti data berubah di tempat lain: muat ulang dashboard juga.
+    void muatUlang();
   };
 
   // FSD §7.6 A2: sekali per halaman dibuka. Ref mencegah panggilan ganda di StrictMode.

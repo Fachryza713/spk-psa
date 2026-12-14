@@ -7,7 +7,7 @@ import { Select } from '@/components/ui/Select';
 import { useToast } from '@/components/ui/toast-context';
 import { pindahDokter, type PasienRingkas } from '@/lib/db/pasien';
 import type { DokterDenganPasien } from '@/lib/db/users';
-import { pesanError } from '@/lib/errors';
+import { idPesan, pesanError } from '@/lib/errors';
 import { MSG_27, MSG_30, msg31 } from '@/lib/pesan';
 import { KUNCI_DOKTER, KUNCI_PASIEN } from './kunci';
 
@@ -22,8 +22,9 @@ export interface PindahDokterDialogProps {
 /**
  * Dialog Pindahkan dokter (FSD §5.3, Figma 8:1171). Pemindahan lewat RPC `pindah_dokter`,
  * yang juga mencatat `log_pindah_dokter`; `pasien.dokter_id` tidak pernah diubah langsung.
- * BR-06: pasien dengan status apa pun boleh dipindahkan. Beri `key` baru setiap kali dibuka
- * supaya pilihan dan pesan error mulai dari kosong.
+ * BR-06: pasien berhasil atau gagal tidak dapat dipindahkan; tabel tidak menawarkan aksi ini
+ * untuk mereka, dan RPC tetap menolaknya (MSG-52) jika status berubah setelah tabel dimuat. Beri
+ * `key` baru setiap kali dibuka supaya pilihan dan pesan error mulai dari kosong.
  */
 export function PindahDokterDialog({
   open,
@@ -53,7 +54,12 @@ export function PindahDokterDialog({
       onOpenChange(false);
       toast({ message: msg31(p.nama, nama), variant: 'success' });
     },
-    onError: (e) => toast({ message: pesanError(e), variant: 'error' }),
+    onError: (e) => {
+      toast({ message: pesanError(e), variant: 'error' });
+      // MSG-52: pasien sudah selesai (misalnya diubah di tab lain). Dialog ditutup; daftar pasien
+      // dimuat ulang di onSettled sehingga barisnya menampilkan "Tidak dapat dipindah".
+      if (idPesan(e) === 'MSG-52') onOpenChange(false);
+    },
   });
 
   const pindahkan = () => {

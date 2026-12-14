@@ -62,6 +62,7 @@ export const TEKS_KODE: Record<string, string> = {
   'MSG-40': P.MSG_40,
   'MSG-41': P.MSG_41,
   'MSG-42': `${P.msg42Judul('{n+1}' as unknown as number)} ${P.MSG_42_ISI}`,
+  'MSG-52': P.MSG_52,
 };
 
 /** Pesan katalog yang sengaja tidak dipakai, beserta alasannya. */

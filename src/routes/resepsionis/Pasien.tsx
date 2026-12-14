@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/Table';
 import { KUNCI_DOKTER, KUNCI_JUMLAH_PASIEN, kunciDataPasien } from '@/features/resepsionis/kunci';
 import { PindahDokterDialog } from '@/features/resepsionis/PindahDokterDialog';
+import { bolehDipindah, TEKS_TIDAK_DAPAT_DIPINDAH } from '@/features/resepsionis/pindah';
 import { cn } from '@/lib/cn';
 import {
   hitungPasien,
@@ -75,7 +76,8 @@ function subjudul(jumlah: number, total: number | undefined, filter: FilterPasie
 /**
  * Data pasien untuk resepsionis (FSD §5.1, Figma 8:645). Cari, filter dokter, dan filter
  * status disimpan di query string dan dijalankan di query Supabase. Tidak menampilkan data
- * perawatan; aksi satu-satunya adalah pindah dokter (FSD §5.3).
+ * perawatan; aksi satu-satunya adalah pindah dokter (FSD §5.3), kecuali untuk pasien berhasil atau
+ * gagal (BR-06).
  */
 export function DataPasien() {
   useBreadcrumbs([{ label: 'Data pasien' }]);
@@ -321,19 +323,26 @@ export function DataPasien() {
                   <TableCell className="text-ink-muted">{formatTerdaftar(p.created_at)}</TableCell>
                   <TableCell>
                     <TableActions>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        iconLeft={<ArrowLeftRight aria-hidden="true" />}
-                        aria-label={`Pindahkan ${p.nama} ke dokter lain`}
-                        onClick={() => {
-                          setTarget(p);
-                          setBukaKe((n) => n + 1);
-                          setDialogPindah(true);
-                        }}
-                      >
-                        Pindahkan
-                      </Button>
+                      {bolehDipindah(p.status) ? (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          iconLeft={<ArrowLeftRight aria-hidden="true" />}
+                          aria-label={`Pindahkan ${p.nama} ke dokter lain`}
+                          onClick={() => {
+                            setTarget(p);
+                            setBukaKe((n) => n + 1);
+                            setDialogPindah(true);
+                          }}
+                        >
+                          Pindahkan
+                        </Button>
+                      ) : (
+                        // BR-06, Figma 8:645 (file asli): teks 12 px Regular `ink-subtle`.
+                        <span className="whitespace-nowrap text-caption text-ink-subtle">
+                          {TEKS_TIDAK_DAPAT_DIPINDAH}
+                        </span>
+                      )}
                     </TableActions>
                   </TableCell>
                 </TableRow>

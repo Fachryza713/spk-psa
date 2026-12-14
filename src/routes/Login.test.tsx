@@ -133,6 +133,16 @@ describe('Login (FSD §3.1)', () => {
     await waitFor(() => expect(lokasi()).toBe('/dokter'));
   });
 
+  it('admin dengan ?redirect=/pohon-keputusan berakhir di /admin/users', async () => {
+    const { user, lokasi } = renderApp('/login?redirect=/pohon-keputusan');
+    await isiDanMasuk(user, 'admin', 'admin123');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Manajemen user' }),
+    ).toBeInTheDocument();
+    expect(lokasi()).toBe('/admin/users');
+  });
+
   it('sudah login lalu membuka /login → halaman awal peran', async () => {
     supabaseFake.sesiAktif(idDemo('resepsionis'));
     const { lokasi } = renderApp('/login');

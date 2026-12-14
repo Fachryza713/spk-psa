@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { AppError, PESAN_JARINGAN, PESAN_UMUM, pesanError, toAppError } from './errors';
+import { AppError, idPesan, PESAN_JARINGAN, PESAN_UMUM, pesanError, toAppError } from './errors';
+import { MSG_52 } from './pesan';
 
 describe('pesanError', () => {
   it('menampilkan pesan error buatan sendiri (hint spk_psa) apa adanya', () => {
@@ -73,5 +74,38 @@ describe('toAppError', () => {
   it('mengembalikan AppError yang sama tanpa dibungkus ulang', () => {
     const error = new AppError('Pesan.', 'P0001');
     expect(toAppError(error)).toBe(error);
+  });
+});
+
+describe('pesan katalog dari detail (MSG-52, BR-06)', () => {
+  // Bentuk error PostgREST dari `raise exception using detail = 'MSG-52'` (0006).
+  const tolakSelesai = {
+    code: 'P0001',
+    message: 'Pasien yang sudah selesai (berhasil atau gagal) tidak dapat dipindahkan.',
+    hint: 'spk_psa',
+    details: 'MSG-52',
+  };
+
+  it('memetakan detail MSG-52 ke teks katalog FSD §11', () => {
+    expect(idPesan(tolakSelesai)).toBe('MSG-52');
+    expect(pesanError(tolakSelesai)).toBe(MSG_52);
+    // Teks katalog yang dipakai, walau teks dari database berbeda.
+    expect(pesanError({ ...tolakSelesai, message: 'teks lama' })).toBe(MSG_52);
+  });
+
+  it('toAppError menyimpan id pesan di pesanId', () => {
+    const hasil = toAppError(tolakSelesai);
+    expect(hasil.message).toBe(MSG_52);
+    expect(hasil.pesanId).toBe('MSG-52');
+    expect(idPesan(hasil)).toBe('MSG-52');
+  });
+
+  it('detail tanpa hint spk_psa atau id yang tidak dikenal diabaikan', () => {
+    expect(idPesan({ ...tolakSelesai, hint: null })).toBeUndefined();
+    expect(idPesan({ ...tolakSelesai, details: 'MSG-99' })).toBeUndefined();
+    expect(pesanError({ ...tolakSelesai, details: 'MSG-99', message: 'Pesan server.' })).toBe(
+      'Pesan server.',
+    );
+    expect(toAppError({ code: '23505', message: 'duplicate' }).pesanId).toBeUndefined();
   });
 });

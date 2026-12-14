@@ -233,9 +233,10 @@ Menu per peran:
 | Admin | Resepsionis | Dokter |
 |---|---|---|
 | Manajemen user | Data pasien | Dashboard pasien |
-| Pohon keputusan | Daftar pasien baru | Pohon keputusan |
-| Tentang | Pohon keputusan | Tentang |
-| Reset data demo | Tentang | |
+| Tentang | Daftar pasien baru | Pohon keputusan |
+| Grup "DATA DEMO": Reset data demo | Tentang | Tentang |
+
+Pohon keputusan hanya untuk dokter (admin dan resepsionis → 403).
 
 ## 5. Layar per layar
 

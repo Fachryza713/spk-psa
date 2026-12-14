@@ -24,6 +24,8 @@ export const MSG_29_JUDUL = 'Batalkan pendaftaran?';
 export const MSG_29_ISI = 'Data yang sudah diisi tidak disimpan.';
 export const MSG_30 = 'Seluruh riwayat perawatan ikut dipindahkan ke dokter tujuan.';
 export const msg31 = (nama: string, dokter: string) => `${nama} dipindahkan ke ${dokter}.`;
+/** BR-06: pasien berhasil/gagal tidak bisa dipindahkan (dikirim RPC `pindah_dokter`). */
+export const MSG_52 = 'Pasien yang sudah selesai (berhasil atau gagal) tidak dapat dipindahkan.';
 
 // Modul Petunjuk perawatan (FSD §7).
 export const MSG_32 = 'Jalur diubah ke multikunjungan karena saluran akar belum selesai.';

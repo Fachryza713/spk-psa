@@ -50,8 +50,18 @@ function Lokasi() {
   );
 }
 
-export function renderApp(path: string, { strictMode = false }: { strictMode?: boolean } = {}) {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+export function renderApp(
+  path: string,
+  {
+    strictMode = false,
+    staleTime = 0,
+  }: {
+    strictMode?: boolean;
+    /** `staleTime` query. Default 0; isi nilai produksi untuk menguji invalidasi cache. */
+    staleTime?: number;
+  } = {},
+) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime } } });
   const user = userEvent.setup();
   // StrictMode seperti main.tsx: efek dijalankan dua kali saat dipasang (cek panggilan ganda).
   const Bungkus = strictMode ? StrictMode : Fragment;

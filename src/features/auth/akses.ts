@@ -28,7 +28,8 @@ export const RUTE = [
   { path: '/dokter/pasien/:id/perawatan', roles: ['dokter'], pasien: true },
   { path: '/dokter/pasien/:id/rekam-medis', roles: ['dokter'], pasien: true },
   { path: '/dokter/pasien/:id/hasil', roles: ['dokter'], pasien: true },
-  { path: '/pohon-keputusan', roles: SEMUA_PERAN },
+  // Khusus dokter (review desain 2026-12-14): admin dan resepsionis diarahkan ke /403.
+  { path: '/pohon-keputusan', roles: ['dokter'] },
   { path: '/tentang', roles: SEMUA_PERAN },
 ] as const satisfies readonly RuteDef[];
 

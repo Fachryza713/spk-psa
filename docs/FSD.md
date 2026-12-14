@@ -47,7 +47,7 @@ Format tampilan:
 | `/dokter/pasien/:id/perawatan` | dokter (pemilik pasien) | |
 | `/dokter/pasien/:id/rekam-medis` | dokter (pemilik pasien) | |
 | `/dokter/pasien/:id/hasil` | dokter (pemilik pasien) | |
-| `/pohon-keputusan` | semua peran | |
+| `/pohon-keputusan` | dokter | |
 | `/tentang` | semua peran | |
 | `/403` | — | |
 | `*` | — | → halaman awal peran, atau `/login` |
@@ -201,7 +201,7 @@ Filter digabung dengan AND. Nilai filter disimpan di query string (`?q=&dokter=&
 | Dokter | nama dokter dari `pasien.dokterId` |
 | Status | badge dari `deriveStatusPasien()` (§9.3) |
 | Terdaftar | `pasien.createdAt` |
-| Aksi | "Pindahkan dokter" |
+| Aksi | Tombol "Pindahkan dokter". Untuk status berhasil atau gagal: teks "Tidak dapat dipindah" (12 px, `--ink-subtle`), tanpa tombol (BR-06). |
 
 Urutan default: terdaftar terbaru di atas.
 
@@ -249,12 +249,13 @@ Tombol "Batal" → jika form sudah diubah, dialog MSG-29; jika belum, langsung k
 
 Pemrosesan:
 
-1. `pasien.dokterId ← dokterTujuan`.
-2. Tambah `LogPindahDokter { id, pasienId, dariDokterId, keDokterId, olehUserId, createdAt: now }`.
-3. `KasusPSA` dan `RiwayatEntry` tidak diubah (riwayat menyimpan `dokterId` pembuat entri, jadi nama dokter lama tetap tercatat).
-4. Toast MSG-31.
+1. JIKA status pasien berhasil atau gagal → tolak dengan MSG-52 (BR-06), tutup dialog, muat ulang daftar pasien.
+2. `pasien.dokterId ← dokterTujuan`.
+3. Tambah `LogPindahDokter { id, pasienId, dariDokterId, keDokterId, olehUserId, createdAt: now }`.
+4. `KasusPSA` dan `RiwayatEntry` tidak diubah (riwayat menyimpan `dokterId` pembuat entri, jadi nama dokter lama tetap tercatat).
+5. Toast MSG-31.
 
-**BR-06.** Pasien dengan status apa pun boleh dipindahkan.
+**BR-06.** Pasien berstatus berhasil atau gagal tidak dapat dipindahkan. Pasien gagal yang sudah memulai siklus baru kembali berstatus dalam perawatan, sehingga boleh dipindahkan.
 
 ---
 
@@ -744,6 +745,7 @@ Tanggal seed dihitung relatif terhadap `now` saat seed dimuat, supaya demo selal
 | MSG-42 | dialog | Mulai siklus {n+1} dari P01? Riwayat siklus sebelumnya tetap tersimpan. |
 | MSG-50 | toast | Data tersimpan rusak dan sudah diganti dengan data demo. |
 | MSG-51 | toast | Versi data berubah. Data demo dimuat ulang. |
+| MSG-52 | error | Pasien yang sudah selesai (berhasil atau gagal) tidak dapat dipindahkan. |
 
 ---
 

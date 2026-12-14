@@ -87,7 +87,7 @@ flowchart TD
     DK1 --> DK4
     DK2 --> PH
 
-    AD & RS & DK --> PH["Pohon keputusan"]
+    DK --> PH["Pohon keputusan"]
     AD & RS & DK --> TT["Tentang"]
 ```
 
@@ -96,9 +96,10 @@ flowchart TD
 | Admin | Resepsionis | Dokter gigi PSA |
 |---|---|---|
 | Manajemen user (`users`) | Data pasien (`users-round`) | Dashboard pasien (`layout-dashboard`) |
-| Pohon keputusan (`git-fork`) | Daftarkan pasien (`user-plus`) | Pohon keputusan (`git-fork`) |
-| Tentang (`info`) | Pohon keputusan (`git-fork`) | Tentang (`info`) |
-| Reset data demo (`rotate-ccw`) | Tentang (`info`) | |
+| Tentang (`info`) | Daftarkan pasien (`user-plus`) | Pohon keputusan (`git-fork`) |
+| Grup "DATA DEMO": Reset data demo (`rotate-ccw`) | Tentang (`info`) | Tentang (`info`) |
+
+Pohon keputusan hanya untuk dokter; admin dan resepsionis yang membuka `/pohon-keputusan` diarahkan ke 403. Label grup "DATA DEMO" (Figma `7:254`) memakai gaya header tabel (12 px, 600, huruf kapital), warna `--ink-subtle`.
 
 Nama ikon dari Lucide. Halaman perawatan, rekam medis, dan hasil tidak ada di sidebar; dibuka dari dashboard. Breadcrumb di topbar: `Dashboard pasien / Siti Rahmawati / Perawatan`.
 

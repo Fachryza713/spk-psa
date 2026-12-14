@@ -44,6 +44,55 @@ describe('RequireRole (FSD §2.1)', () => {
     expect(lokasi()).toBe('/403');
   });
 
+  it.each(['resepsionis', 'admin'])(
+    '%s membuka /pohon-keputusan → /403 (pohon keputusan khusus dokter)',
+    async (akun) => {
+      supabaseFake.sesiAktif(idDemo(akun));
+      const { lokasi } = renderApp(`/pohon-keputusan?pasien=${ID_SITI}`);
+
+      expect(await screen.findByRole('heading', { name: 'Akses ditolak' })).toBeInTheDocument();
+      expect(lokasi()).toBe('/403');
+      expect(supabaseFake.rpcCalls).toHaveLength(0);
+    },
+  );
+
+  it('sidebar admin: tanpa Pohon keputusan, Reset data demo di grup "Data demo"', async () => {
+    supabaseFake.sesiAktif(idDemo('admin'));
+    renderApp('/admin/users');
+
+    const nav = await screen.findByRole('navigation', { name: 'Menu utama' });
+    expect(within(nav).queryByRole('link', { name: 'Pohon keputusan' })).not.toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: 'Manajemen user' })).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: 'Tentang' })).toBeInTheDocument();
+    const grupDemo = within(nav).getByRole('list', { name: 'Data demo' });
+    expect(within(grupDemo).getByRole('button', { name: 'Reset data demo' })).toBeInTheDocument();
+    expect(within(grupDemo).getAllByRole('listitem')).toHaveLength(1);
+  });
+
+  it('sidebar resepsionis: Data pasien, Daftarkan pasien, Tentang', async () => {
+    supabaseFake.sesiAktif(idDemo('resepsionis'));
+    renderApp('/resepsionis/pasien');
+
+    const nav = await screen.findByRole('navigation', { name: 'Menu utama' });
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((a) => a.textContent),
+    ).toEqual(['Data pasien', 'Daftarkan pasien', 'Tentang']);
+  });
+
+  it('sidebar dokter tetap punya Pohon keputusan', async () => {
+    supabaseFake.sesiAktif(idDemo('drg.andi'));
+    renderApp('/dokter');
+
+    const nav = await screen.findByRole('navigation', { name: 'Menu utama' });
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((a) => a.textContent),
+    ).toEqual(['Dashboard pasien', 'Pohon keputusan', 'Tentang']);
+  });
+
   it('tombol di halaman 403 kembali ke halaman awal peran', async () => {
     supabaseFake.sesiAktif(idDemo('resepsionis'));
     const { user, lokasi } = renderApp('/403');

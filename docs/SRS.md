@@ -117,7 +117,7 @@ SPK PSA adalah produk mandiri (standalone). Prototype tidak terhubung ke sistem 
 |---|---|---|---|
 | Admin | Staf IT atau pengelola klinik. Paham komputer, tidak perlu paham klinis | Jarang (saat ada pegawai baru/keluar) | Manajemen user, reset data demo |
 | Resepsionis | Petugas pendaftaran. Paham komputer dasar, tidak perlu paham klinis | Sering (setiap pasien datang) | Manajemen data pasien |
-| Dokter gigi PSA | Dokter gigi atau mahasiswa S2 Konservasi Gigi. Paham teori PSA, belum tentu berpengalaman | Sering (setiap tindakan) | Pasien miliknya, perawatan, rekam medis, hasil akhir |
+| Dokter gigi PSA | Dokter gigi atau mahasiswa S2 Konservasi Gigi. Paham teori PSA, belum tentu berpengalaman | Sering (setiap tindakan) | Pasien miliknya, perawatan, rekam medis, hasil akhir, pohon keputusan |
 
 ### 2.4 Lingkungan operasi
 
@@ -232,7 +232,7 @@ Tidak ada. Prototype tidak melakukan request jaringan untuk data.
 | FR-PSN-03 | Sistem harus menyediakan filter pasien berdasarkan dokter dan status. | S | T |
 | FR-PSN-04 | Sistem harus memungkinkan resepsionis mendaftarkan pasien baru dan memilih dokter tujuan. | M | T |
 | FR-PSN-05 | Sistem harus membuat no. RM otomatis dan unik dengan format `RM-YYYY-NNNN`. | M | T |
-| FR-PSN-06 | Sistem harus memungkinkan resepsionis memindahkan pasien ke dokter lain setelah konfirmasi. | M | T |
+| FR-PSN-06 | Sistem harus memungkinkan resepsionis memindahkan pasien ke dokter lain setelah konfirmasi, kecuali pasien berstatus berhasil atau gagal. | M | T |
 | FR-PSN-07 | Sistem harus memindahkan seluruh riwayat perawatan bersama pasien dan mencatat log pemindahan. | M | T |
 
 #### 3.2.4 Dashboard dokter (DSB)
@@ -293,6 +293,8 @@ Tidak ada. Prototype tidak melakukan request jaringan untuk data.
 | FR-HSL-03 | Untuk status gagal, sistem harus menyediakan aksi memulai siklus baru dari P01 setelah konfirmasi. | M | T |
 
 #### 3.2.9 Pohon keputusan (PHN)
+
+Halaman pohon keputusan hanya untuk dokter. Admin dan resepsionis tidak melihat menunya, dan membuka `/pohon-keputusan` diarahkan ke halaman 403.
 
 | ID | Kebutuhan | Prioritas | Verifikasi |
 |---|---|---|---|

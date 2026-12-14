@@ -32,6 +32,8 @@ type ErrorFake = {
   message: string;
   code?: string;
   hint?: string;
+  /** `details` PostgREST: isi `detail` dari `raise exception` (misal 'MSG-52'). */
+  details?: string | null;
   status?: number;
   name?: string;
 };

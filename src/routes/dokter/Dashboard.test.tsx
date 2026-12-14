@@ -1,6 +1,8 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ID_PASIEN, isiPasienDemo, tanggalDari } from '@/test/pasien-demo';
+import { queryClient as queryClientProduksi } from '@/lib/queryClient';
+import { hariIni, ID_PASIEN, isiPasienDemo, tanggalDari } from '@/test/pasien-demo';
+import { isiKasusDemo, kasusFake, prosedurPerawatan, riwayatFake } from '@/test/perawatan-fake';
 import { idDemo, renderApp, siapkanAkunDemo } from '@/test/render-app';
 import { supabaseFake } from '@/test/supabase-fake';
 
@@ -183,5 +185,183 @@ describe('Dashboard dokter (FSD §6)', () => {
 
     expect(await screen.findByText('Pasien ini bukan pasien Anda.')).toBeVisible();
     expect(lokasi()).toBe('/dokter');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Angka dashboard konsisten (review desain 2026-12-14, prompt 17): kartu, label tab, isi tab, dan
+// subjudul dari satu kelompokkanPasien(); berubah serentak setelah aksi yang mengubah status.
+// ---------------------------------------------------------------------------
+
+const ID_NUR_AINI = '10000000-0000-4000-8000-000000000006';
+const URUTAN_TAB = ['Pasien baru', 'Dalam perawatan', 'Menunggu kontrol', 'Selesai'] as const;
+
+/** Pasien kedua di Pasien baru drg.andi, seperti skenario Figma (Nur Aini, gigi 36). */
+function tambahNurAini(): void {
+  supabaseFake.baris('v_pasien').push({
+    id: ID_NUR_AINI,
+    no_rm: 'RM-2026-0006',
+    nama: 'Nur Aini',
+    tgl_lahir: '1997-09-09',
+    umur: 29,
+    jenis_kelamin: 'P',
+    gigi: '36',
+    dokter_id: idDemo('drg.andi'),
+    dokter_nama: 'drg. Andi Wijaya',
+    status: 'baru',
+    created_at: hariIni(-1),
+    keluhan: 'Gigi berlubang besar, sakit berdenyut malam hari',
+  });
+}
+
+function angkaKartu(): number[] {
+  return URUTAN_TAB.map((label) => Number(/\d+/.exec(kartu(label).textContent ?? '')?.[0]));
+}
+
+function angkaTab(): number[] {
+  return URUTAN_TAB.map((label) =>
+    Number(
+      /\((\d+)\)$/.exec(
+        screen.getByRole('tab', { name: new RegExp(`^${label}`) }).textContent ?? '',
+      )?.[1],
+    ),
+  );
+}
+
+function angkaPerluDitangani(): number {
+  return Number(
+    /· (\d+) pasien perlu ditangani$/.exec(
+      screen.getByRole('heading', { level: 1 }).parentElement?.textContent ?? '',
+    )?.[1],
+  );
+}
+
+/** Jumlah baris di tab yang sedang terbuka (0 jika empty state). */
+function barisTabAktif(label: string): number {
+  const daftar = screen.queryByRole('list', { name: label });
+  return daftar ? within(daftar).getAllByRole('listitem').length : 0;
+}
+
+function cekAngka(harapan: number[]): void {
+  expect(angkaKartu()).toEqual(harapan);
+  expect(angkaTab()).toEqual(harapan);
+  expect(angkaPerluDitangani()).toBe((harapan[0] ?? 0) + (harapan[1] ?? 0) + (harapan[2] ?? 0));
+}
+
+/**
+ * Status v_pasien fake mengikuti kasus fake, seperti CASE di view v_pasien (FSD §9.3). Baris
+ * diganti objek baru (bukan diubah di tempat), karena fake mengembalikan objek baris yang sama ke
+ * cache TanStack Query: perubahan di tempat akan terlihat tanpa refetch.
+ */
+function sinkronkanVPasien(pasienId: string): void {
+  const rows = supabaseFake.baris('v_pasien');
+  const i = rows.findIndex((r) => r.id === pasienId);
+  const p = rows[i];
+  const k = kasusFake(pasienId);
+  if (!p || !k) return;
+  const terakhir = riwayatFake(pasienId).at(-1);
+  const status =
+    Number(k.jumlah_langkah ?? 0) === 0
+      ? 'baru'
+      : k.status !== 'aktif'
+        ? k.status
+        : k.current_node === 'P06' || k.current_node === 'P07'
+          ? 'menunggu_kontrol'
+          : 'dalam_perawatan';
+  rows[i] = {
+    ...p,
+    status,
+    kasus_id: k.id,
+    kasus_status: k.status,
+    current_node: k.current_node,
+    siklus: k.siklus,
+    jalur: k.jalur,
+    kunjungan_ke: k.kunjungan_ke,
+    kunjungan_terbuka: k.kunjungan_terbuka,
+    jadwal_kontrol: k.jadwal_kontrol,
+    jumlah_langkah: k.jumlah_langkah,
+    langkah_terakhir_node_id: terakhir?.node_id ?? null,
+    langkah_terakhir_tindakan_id: terakhir?.tindakan_id ?? null,
+    langkah_terakhir_at: terakhir?.created_at ?? null,
+    kasus_updated_at: new Date().toISOString(),
+  };
+}
+
+describe('Angka dashboard konsisten antar tab (prompt 17)', () => {
+  beforeEach(() => {
+    tambahNurAini();
+  });
+
+  it('angka kartu = label tab = jumlah baris tab, dan tidak berubah setelah keempat tab diklik', async () => {
+    const { user, lokasi } = await bukaDashboard();
+    const awal = [2, 1, 1, 0];
+    cekAngka(awal);
+    expect(barisTabAktif('Pasien baru')).toBe(2);
+    const panggilanAwal = supabaseFake.rpcCalls.length;
+
+    // Tab bergantian, lalu kartu dengan urutan terbalik: hanya ?tab= yang berubah.
+    for (const [i, label] of URUTAN_TAB.entries()) {
+      await user.click(screen.getByRole('tab', { name: new RegExp(`^${label}`) }));
+      expect(screen.getByRole('tab', { name: new RegExp(`^${label}`) })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+      cekAngka(awal);
+      expect(barisTabAktif(label)).toBe(awal[i]);
+    }
+    for (const [i, label] of [...URUTAN_TAB.entries()].reverse()) {
+      await user.click(kartu(label));
+      expect(kartu(label)).toHaveAttribute('aria-pressed', 'true');
+      cekAngka(awal);
+      expect(barisTabAktif(label)).toBe(awal[i]);
+    }
+    expect(lokasi()).toBe('/dokter?tab=baru');
+    expect(supabaseFake.rpcCalls).toHaveLength(panggilanAwal);
+  });
+
+  it('Nur Aini mulai dirawat lalu kunjungan diakhiri → kartu dan tab serentak 2/1/1/0 → 1/2/1/0', async () => {
+    isiKasusDemo();
+    supabaseFake.prosedur = (nama, args) => {
+      const hasil = prosedurPerawatan(nama, args);
+      const kasus = supabaseFake.baris('kasus_psa').find((k) => k.id === args.p_kasus_id);
+      sinkronkanVPasien(String(args.p_pasien_id ?? kasus?.pasien_id));
+      return hasil;
+    };
+    // staleTime produksi (30 detik): tanpa invalidasi KUNCI_PASIEN, dashboard yang dibuka lagi
+    // memakai cache lama.
+    const staleTime = Number(queryClientProduksi.getDefaultOptions().queries?.staleTime);
+    expect(staleTime).toBeGreaterThan(0);
+    supabaseFake.sesiAktif(idDemo('drg.andi'));
+    const { user, lokasi } = renderApp('/dokter', { staleTime });
+    await screen.findByRole('tablist', { name: 'Kelompok pasien' });
+    cekAngka([2, 1, 1, 0]);
+
+    await user.click(within(baris('Nur Aini')).getByRole('button', { name: 'Mulai perawatan' }));
+    await waitFor(() => expect(lokasi()).toBe(`/dokter/pasien/${ID_NUR_AINI}/perawatan`));
+    await screen.findByRole('heading', { level: 2, name: 'Cek kebersihan mulut dan gigi' });
+    await user.click(
+      within(screen.getByRole('radiogroup', { name: 'Kebersihan mulut dan gigi' })).getByRole(
+        'radio',
+        { name: /^Bersih/ },
+      ),
+    );
+    await user.click(screen.getByRole('button', { name: 'Simpan hasil' }));
+    await screen.findByRole('heading', { level: 2, name: 'Cek sakit gigi' });
+    await user.click(screen.getByRole('button', { name: 'Akhiri kunjungan' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Akhiri kunjungan ini?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Akhiri kunjungan' }));
+
+    await waitFor(() => expect(lokasi()).toBe('/dokter'));
+    await screen.findByRole('tablist', { name: 'Kelompok pasien' });
+    // Kartu dan tab selalu sama, juga sebelum data baru tiba.
+    expect(angkaKartu()).toEqual(angkaTab());
+    await waitFor(() => cekAngka([1, 2, 1, 0]));
+
+    await user.click(screen.getByRole('tab', { name: 'Dalam perawatan (2)' }));
+    cekAngka([1, 2, 1, 0]);
+    expect(
+      within(baris('Nur Aini')).getByRole('button', { name: 'Lanjutkan dari P02' }),
+    ).toBeVisible();
+    expect(barisTabAktif('Dalam perawatan')).toBe(2);
   });
 });

@@ -41,7 +41,7 @@ Dokumen ini menggambarkan cara setiap pengguna bekerja dengan sistem: use case, 
 | UC-14 | Menjadwalkan dan mengisi kontrol | Dokter | FR-PRW-10, 12 |
 | UC-15 | Melihat rekam medis | Dokter | FR-RM-01..06 |
 | UC-16 | Melihat hasil akhir dan memulai siklus baru | Dokter | FR-HSL-01..03, FR-PRW-13 |
-| UC-17 | Melihat pohon keputusan | Semua | FR-PHN-01..03 |
+| UC-17 | Melihat pohon keputusan | Dokter | FR-PHN-01..03 |
 | UC-18 | Melihat informasi sistem | Semua | FR-SYS-03 |
 
 ## 3. Diagram use case
@@ -74,8 +74,8 @@ flowchart LR
         UC18["UC-18 Lihat informasi sistem"]
     end
 
-    admin --- UC01 & UC02 & UC03 & UC04 & UC05 & UC06 & UC17 & UC18
-    resep --- UC01 & UC02 & UC07 & UC08 & UC09 & UC17 & UC18
+    admin --- UC01 & UC02 & UC03 & UC04 & UC05 & UC06 & UC18
+    resep --- UC01 & UC02 & UC07 & UC08 & UC09 & UC18
     dokter --- UC01 & UC02 & UC10 & UC11 & UC12 & UC13 & UC14 & UC15 & UC16 & UC17 & UC18
     UC11 --- engine
 ```
@@ -156,7 +156,9 @@ flowchart TD
     n6 --> f(["Arahkan pasien ke ruang dokter"])
     c -->|Sudah| s1["Cari nama / no. RM"]
     s1 --> s2{"Dokter berhalangan?"}
-    s2 -->|Ya| m1["Klik 'Pindahkan dokter'"] --> m2["Pilih dokter tujuan, konfirmasi"] --> f
+    s2 -->|Ya| s3{"Status berhasil / gagal?"}
+    s3 -->|Ya| s4["Tidak dapat dipindah (BR-06)"] --> f
+    s3 -->|Tidak| m1["Klik 'Pindahkan dokter'"] --> m2["Pilih dokter tujuan, konfirmasi"] --> f
     s2 -->|Tidak| f
 ```
 
@@ -462,7 +464,7 @@ sequenceDiagram
 | UC-05 | Ikon hapus → konfirmasi → terhapus | Dokter masih punya pasien → MSG-17 |
 | UC-06 | Reset data demo → konfirmasi → seed → logout | — |
 | UC-07 | Buka Data pasien → cari / filter | Hasil kosong → empty state |
-| UC-09 | Pindahkan dokter → pilih tujuan → konfirmasi | — |
+| UC-09 | Prasyarat: status pasien bukan berhasil atau gagal (BR-06). Pindahkan dokter → pilih tujuan → konfirmasi | Pasien berhasil/gagal → teks "Tidak dapat dipindah", tanpa tombol; status berubah sebelum konfirmasi → MSG-52 |
 | UC-10 | Buka dashboard → pilih tab → aksi baris | Tidak ada pasien → empty state per tab |
 | UC-14 | R09/R11 → kartu jadwal → ubah tanggal (opsional) → Simpan & akhiri | Tanggal < hari ini → MSG-36; buka kontrol sebelum jadwal → tombol demo |
 | UC-15 | Tombol "Rekam medis" → timeline per siklus & kunjungan | Belum ada entri → MSG-41; Cetak |
