@@ -20,6 +20,11 @@ import { Segera } from './routes/Segera';
 const UiShowcase = import.meta.env.DEV
   ? lazy(() => import('./routes/dev/UiShowcase').then((m) => ({ default: m.UiShowcase })))
   : null;
+// Pohon keputusan memuat React Flow (besar), jadi dipisah ke chunk sendiri.
+const PohonKeputusan = lazy(() =>
+  import('./routes/PohonKeputusan').then((m) => ({ default: m.PohonKeputusan })),
+);
+
 const AppShellDemo = import.meta.env.DEV
   ? lazy(() => import('./routes/dev/AppShellDemo').then((m) => ({ default: m.AppShellDemo })))
   : null;
@@ -33,7 +38,11 @@ const HALAMAN: Record<RutePath, ReactElement> = {
   '/dokter/pasien/:id/perawatan': <Perawatan />,
   '/dokter/pasien/:id/rekam-medis': <RekamMedis />,
   '/dokter/pasien/:id/hasil': <Hasil />,
-  '/pohon-keputusan': <Segera judul="Pohon keputusan" prompt="13" />,
+  '/pohon-keputusan': (
+    <Suspense fallback={<MemuatHalaman />}>
+      <PohonKeputusan />
+    </Suspense>
+  ),
   '/tentang': <Segera judul="Tentang" prompt="14" />,
 };
 

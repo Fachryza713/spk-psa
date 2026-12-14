@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ClipboardList, Printer } from 'lucide-react';
+import { ArrowLeft, ClipboardList, GitFork, Printer } from 'lucide-react';
 import { useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useBreadcrumbs } from '@/components/layout/breadcrumb-context';
@@ -15,6 +15,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Logo } from '@/components/ui/Logo';
 import { useToast } from '@/components/ui/toast-context';
 import { kunciPasien } from '@/features/perawatan/kunci';
+import { rutePohonPasien } from '@/features/pohon/rute';
 import { kelompokkanRiwayat } from '@/features/rekam-medis/group';
 import { kunciLogPindah, kunciRekamMedis } from '@/features/rekam-medis/kunci';
 import { KUNCI_PASIEN } from '@/features/resepsionis/kunci';
@@ -86,14 +87,24 @@ export function RekamMedis() {
       <PageHeader
         title={`Rekam medis · ${pasien.nama}`}
         actions={
-          <Button
-            variant="secondary"
-            className="no-print"
-            iconLeft={<Printer aria-hidden="true" strokeWidth={1.75} />}
-            onClick={() => window.print()}
-          >
-            Cetak
-          </Button>
+          <>
+            <ButtonLink
+              to={rutePohonPasien(id)}
+              variant="secondary"
+              className="no-print"
+              iconLeft={<GitFork aria-hidden="true" strokeWidth={1.75} />}
+            >
+              Jalur di pohon
+            </ButtonLink>
+            <Button
+              variant="secondary"
+              className="no-print"
+              iconLeft={<Printer aria-hidden="true" strokeWidth={1.75} />}
+              onClick={() => window.print()}
+            >
+              Cetak
+            </Button>
+          </>
         }
       />
       <IdentitasPasien pasien={pasien} />

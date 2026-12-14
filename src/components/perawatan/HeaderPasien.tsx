@@ -1,7 +1,8 @@
-import { FileText } from 'lucide-react';
+import { FileText, GitFork } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { rutePohonPasien } from '@/features/pohon/rute';
 import { formatUmurJenisKelamin } from '@/lib/format';
 import type { PasienView } from '@/types';
 
@@ -34,6 +35,14 @@ export function HeaderPasien({ pasien, aksi }: HeaderPasienProps) {
           iconLeft={<FileText aria-hidden="true" strokeWidth={1.75} />}
         >
           Rekam medis
+        </ButtonLink>
+        <ButtonLink
+          to={rutePohonPasien(pasien.id)}
+          variant="secondary"
+          size="sm"
+          iconLeft={<GitFork aria-hidden="true" strokeWidth={1.75} />}
+        >
+          Jalur di pohon
         </ButtonLink>
         {aksi}
       </div>

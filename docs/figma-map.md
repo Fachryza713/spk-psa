@@ -678,3 +678,42 @@ Hasil dicek di browser (1440 px dan 1024 px, Supabase asli), lalu data demo dipu
 | `16:2329`: daftar tindakan tanpa T05 | Semua `tindakan_id` riwayat dihitung, termasuk T05/T06 entri penentu | FSD §9.2: "daftar unik `entry.tindakanId` beserta jumlahnya". |
 | `16:2329`: "pasien masih merasa sakit" | "pasien merasakan sakit" | Diambil dari `hint` opsi basis pengetahuan, tidak ditulis di komponen. |
 | `16:2329`: topbar dengan tanggal, sidebar bermerek | Kerangka prompt 05 | Di luar cakupan prompt 12 (sama dengan catatan prompt 08). |
+
+## Hasil prompt 13
+
+Tanggal 2026-12-14. Pohon keputusan (`/pohon-keputusan`) dan sorotan jalur pasien (`?pasien=:id`).
+
+### Sumber Figma
+
+Kuota Figma MCP masih habis: `get_screenshot` `16:2454` ditolak. **Belum terbaca:** `16:2454` (Web, jalur disorot) dan `17:4322` (Mobile). Tampilan dibangun dari DESIGN.md §5.7, UI-UX §A6.9, USER-WORKFLOW §6, dan token warna yang sudah dipakai. Cocokkan ulang `16:2454` saat kuota kembali.
+
+Hasil dicek di browser (1440 px dan 1024 px, Supabase asli, data seed tidak diubah):
+
+- `drg.andi` → dashboard → Siti "Lanjutkan" → tombol "Jalur di pohon" → `/pohon-keputusan?pasien=…`: bar "Pasien: Siti Rahmawati (jalur disorot) · Siklus 1"; disorot P01 → P02 ⇄ T02 (loop) → P03 ⇄ T03 (loop) → P04 → P05 ⇄ T04; T01, T03 dari P04, kontrol, P06, P07, dan node akhir redup 35 %; tabel menandai R01, R03–R07, R10.
+- Klik P03 → detail di panel: chip, nama, petunjuk tes CE, isian "Hasil tes CE: Negatif / Positif".
+- "Tampilkan sebagai daftar" → tujuh kelompok P01–P07 dengan cabang aturan; cabang yang dilalui ditandai "Dilalui pasien".
+- Kanvas tetap terang walau sistem memakai mode gelap.
+- Uji "ubah satu aturan": R08 di `psa-tree.ts` diubah sementara menjadi T04 → P04; diagram berubah (daun `T04-R08` "Tambal sementara", panah kembali ke P04, label "cek ulang"), lalu file dikembalikan dengan `git checkout`.
+
+### Yang dibangun dan sumbernya
+
+| Elemen | Kode | Sumber tampilan |
+|---|---|---|
+| Kanvas React Flow (zoom, geser, gulir, fit view; tanpa drag/edit), latar titik `border` 24 px | `components/pohon/DiagramPohon.tsx` | DESIGN.md §5.7, A6.9 |
+| Node P: `primary-soft`, garis `primary`, teks `primary-strong`, chip kode di atas `surface`; node T: `action-soft`, garis `action`, teks `action-strong`; berhasil `success`, gagal `danger`, jadwal kontrol `info` (ikon `CalendarClock`), Mulai berbentuk pil (ikon `Flag`) | `DiagramPohon.tsx` (`GAYA_NODE`) | §B2.2, A6.9 |
+| Susunan atas-bawah P01–P07 di kolom kiri, tindakan di kolom kanan, kontrol +7 hari dan +6 bulan di antara P05–P06 dan P06–P07, PSA berhasil/gagal di bawah P07 | `knowledge/tree-layout.ts` | USER-WORKFLOW §6 |
+| Label edge "hasil · ID aturan", panah kembali di jalur kanan dengan label "cek ulang", "cek ulang P03", "siklus baru", "pilihan dokter" (garis putus-putus) | `features/pohon/buildGraph.ts`, edge `lajur` | USER-WORKFLOW §6, prompt 13 |
+| Sorotan: edge dilalui `primary` 2,5 px, lainnya `border-strong` 1,5 px; elemen tidak dilalui `opacity-35` | `DiagramPohon.tsx` (`gayaEdge`), `features/pohon/jalur.ts` | FR-PHN-02, A6.9 |
+| Bar sorotan `primary-soft` bergaris `primary`, ikon `Route`, nama pasien, pilihan siklus (jika lebih dari satu), "Tutup sorotan" | `routes/PohonKeputusan.tsx` | A6.9 |
+| Panel kanan 360 px bisa dilipat: detail node P, tabel ID / Aturan (`describeRule`, mono) / Lanjut ke; baris dilalui `primary-soft` + garis kiri `primary` | `components/pohon/PanelAturan.tsx` | FR-PHN-03, A6.9 |
+| "Tampilkan sebagai daftar": daftar bertingkat node → cabang aturan | `components/pohon/DaftarAturan.tsx`, `features/pohon/daftar.ts` | Prompt 13, aksesibilitas §B13 |
+| Tombol "Jalur di pohon" (ikon `GitFork`) di header pasien dan rekam medis | `HeaderPasien.tsx`, `RekamMedis.tsx` | Prompt 13 |
+
+### Perbedaan dan pilihan yang sengaja dipertahankan
+
+| Figma / dokumen | Kode | Alasan |
+|---|---|---|
+| `16:2454` belum terbaca | Ukuran dan warna dari DESIGN.md §5.7 dan A6.9 | Kuota Figma MCP habis; perlu dicocokkan ulang. |
+| Fit view seluruh diagram saat dibuka | Lebar pas dan rata atas, gulir untuk turun; tombol fit view tetap ada | Pohon ±1.400 px tinggi; fit view penuh membuat teks node ±6 px dan tidak terbaca di 1024 px. |
+| T03 dan T05 sebagai satu node | Dua node masing-masing (`T03-R06`/`T03-R08`, `T05-R12`/`T05-R14`) | Diminta prompt 13; tiap aturan punya panah kembali sendiri sehingga tidak ada garis bersilangan. |
+| Atribusi "React Flow" | Tetap tampil di pojok kanan bawah | Tidak memakai `proOptions.hideAttribution` (paket berbayar). |

@@ -57,7 +57,7 @@ describe('RequireRole (FSD §2.1)', () => {
     const { lokasi } = renderApp('/pohon-keputusan');
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Pohon keputusan' }),
+      await screen.findByRole('heading', { level: 1, name: 'Pohon keputusan PSA' }),
     ).toBeInTheDocument();
     expect(lokasi()).toBe('/pohon-keputusan');
   });

@@ -10,10 +10,9 @@ import { HALAMAN_AWAL } from '@/features/auth/akses';
 import { getPasien } from '@/lib/db/pasien';
 import { pesanError } from '@/lib/errors';
 import { MSG_40 } from '@/lib/pesan';
+import { isUuid } from '@/lib/uuid';
 import type { Role } from '@/types/role';
 import { MemuatHalaman } from './MemuatHalaman';
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** `/login?redirect=<path>`; garis miring dibiarkan supaya URL tetap mudah dibaca. */
 function urlLogin(pathname: string, search: string): string {
@@ -48,7 +47,7 @@ export function RequireRole({ roles, pasien = false, children }: RequireRoleProp
 
 function PastikanPasien({ dokterId, children }: { dokterId: string; children: ReactNode }) {
   const { id = '' } = useParams();
-  const idValid = UUID.test(id);
+  const idValid = isUuid(id);
   // RLS hanya mengembalikan pasien milik dokter ini; pasien dokter lain terbaca "tidak ada".
   const query = useQuery({
     queryKey: ['pasien', id],

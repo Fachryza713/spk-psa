@@ -72,10 +72,11 @@ src/
     perawatan/                # stepper.ts (status P01–P07), panel.ts (panel aktif, BR-08/09), simpan.ts (evaluate → entri + patch), kontrol.ts (label kontrol, V-10), kunci query
     rekam-medis/              # group.ts (siklus → kunjungan → baris, log pindah, badge siklus), kunci query
     hasil/                    # summary.ts (ringkasan hasil akhir FSD §9.2, status akhir dari basis pengetahuan)
+    pohon/                    # buildGraph.ts (node/edge React Flow dari RULES+NODES), jalur.ts (sorotan jalur pasien), daftar.ts (alternatif teks), rute.ts
   knowledge/
     psa-tree.ts               # basis pengetahuan: node P, tindakan T, aturan R (SATU-SATUNYA sumber)
     perawatan-map.ts          # mapping node → perawatan ke-1..8 (asumsi A2)
-    tree-layout.ts            # posisi node untuk diagram
+    tree-layout.ts            # posisi x/y manual node diagram dan jalur panah kembali (hanya posisi, bukan struktur)
   engine/
     inference.ts              # mesin forward chaining, fungsi murni
     inference.test.ts
@@ -90,6 +91,7 @@ src/
     layout/                   # AppShell, AppLayout (route layout + dialog Keluar), Sidebar, Topbar, RequireRole
     perawatan/                # Stepper, KartuPemeriksaan, KartuRekomendasi, KartuJadwalKontrol, HeaderPasien
     rekam-medis/              # IdentitasPasien, TimelineRekamMedis (BarisEntri, BarisPindah)
+    pohon/                    # DiagramPohon (React Flow, node & edge lajur kustom), PanelAturan (detail node + tabel R01–R14), DaftarAturan
   lib/
     supabase.ts               # client browser (kunci publik saja)
     db/                       # fungsi bertipe per domain: pasien.ts, kasus.ts, rekam-medis.ts, users.ts, admin.ts (Edge Function)
@@ -349,3 +351,7 @@ Catat di sini keputusan yang diambil saat implementasi, satu baris per keputusan
 - 2026-12-14 — Durasi hasil akhir = selisih hari kalender zona perangkat (`differenceInCalendarDays`); daftar tindakan menghitung semua `tindakan_id` riwayat lintas siklus, termasuk T05/T06 entri penentu (FSD §9.2).
 - 2026-12-14 — Entri yang mengakhiri kasus (R13/R14, `next_node = SELESAI`) tidak dianggap menunggu konfirmasi (`entriMenungguKonfirmasi()`), karena FSD §7.5 hanya menampilkan kartu rekomendasi jika `next ≠ SELESAI`. Tanpa ini, setelah siklus baru halaman perawatan menampilkan kartu T05 dari R14, bukan P01. `tindakan_dikonfirmasi` entri itu tetap `false` di database; RPC `mulai_siklus_baru` tidak diubah.
 - 2026-12-14 — Setelah "Mulai siklus baru", cache kasus diisi dari respons RPC lalu `['pasien']` di-invalidate, tanpa toast (FSD §9.2 tidak menyebut pesan); kunjungan tetap `kunjungan_ke` yang sama karena RPC membuka kunjungan tanpa menambah nomor (FSD §9.2).
+- 2026-12-14 — Diagram pohon keputusan dibangun `buildGraph()` dari `RULES`/`NODES`; `tree-layout.ts` hanya posisi. Id node: `P01`…, daun tindakan `{T}-{R}` (T03 dan T05 muncul dua kali), jadwal kontrol `kontrol-{R}`, `mulai`; id edge: `aturan-{R}` (satu per aturan), `kembali-{R}` (tindakan → node berikutnya), `lanjut-{R}` (kontrol → node berikutnya), `siklus-baru-R14`, `mulai`. Node tanpa posisi di layout diletakkan di kolom x = 900 supaya aturan baru tetap tampil.
+- 2026-12-14 — Panah kembali (T → P) memakai edge kustom `lajur`: jalur siku melalui x tetap di kanan (`LAJUR_KEMBALI`, minimal 24 px di kanan node) supaya loop panjang (R08, R12, R14) tidak menabrak node. `smoothstep` bawaan menaruh belokan berbeda-beda untuk sambungan kanan → kanan.
+- 2026-12-14 — Sorotan jalur (`hitungJalur`): entri siklus terpilih menandai node dan edge `aturan-{R}`; edge `kembali`/`lanjut` disorot jika entri berikutnya berada di node tujuan, atau tindakan terakhir sudah dikonfirmasi dan kasus berada di node tujuan; `siklus-baru-R14` disorot jika kasus sudah di siklus berikutnya. Node posisi kasus saat ini ikut disorot (siklus aktif). Sisanya `opacity-35`. Hanya peran dokter yang memakai `?pasien=`; pasien lain atau id tidak valid → toast MSG-40 dan parameter dihapus. Pengecekan UUID dipindah ke `lib/uuid.ts` (dipakai juga `RequireRole`).
+- 2026-12-14 — Kanvas React Flow: tanpa drag, sambung, pilih, atau fokus elemen; node P berupa `<button>` (aria-pressed) dengan `pointer-events: all` karena React Flow mematikan pointer events node yang tidak bisa dipilih. Tampilan awal lebar-pas dan rata atas (pohon jauh lebih tinggi daripada lebar), gulir untuk menggeser; tombol fit view di kontrol. `color-scheme: light` dipaksa karena CSS React Flow memakai `light-dark()` dan aplikasi hanya punya tema terang. Atribusi "React Flow" tetap tampil (lisensi MIT, `proOptions` tidak dipakai). Halaman di-lazy-load agar React Flow (±265 kB) tidak masuk bundle utama.
