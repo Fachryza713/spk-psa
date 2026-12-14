@@ -7,12 +7,18 @@ import { kontrolMenuju, type KodeKontrol } from './kontrol';
 /**
  * Entri terakhir yang tindakannya belum dikonfirmasi (BR-09), atau undefined.
  * Selama ada, kartu rekomendasi tampil lagi setelah halaman di-refresh.
+ * Entri yang mengakhiri kasus (R13/R14, `next_node = SELESAI`) tidak punya kartu rekomendasi
+ * (FSD §7.5), jadi tidak ditunggu: setelah siklus baru dari hasil gagal, panel kembali ke P01.
  */
 export function entriMenungguKonfirmasi(
   riwayat: readonly RiwayatEntry[],
 ): RiwayatEntry | undefined {
   const terakhir = riwayat.at(-1);
-  return terakhir?.tindakan_id && terakhir.tindakan_dikonfirmasi === false ? terakhir : undefined;
+  return terakhir?.tindakan_id &&
+    terakhir.tindakan_dikonfirmasi === false &&
+    terakhir.next_node !== 'SELESAI'
+    ? terakhir
+    : undefined;
 }
 
 /** Tiga entri terbaru, terbaru dulu (bagian "Langkah terakhir", FSD §7.1). */

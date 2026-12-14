@@ -55,6 +55,28 @@ describe('entriMenungguKonfirmasi (BR-09)', () => {
     expect(entriMenungguKonfirmasi([t03, entri({})])).toBeUndefined();
     expect(entriMenungguKonfirmasi([])).toBeUndefined();
   });
+
+  it('entri R14 (T05, SELESAI) tidak ditunggu: siklus baru setelah gagal mulai di P01', () => {
+    const r14 = entri({
+      node_id: 'P07',
+      rule_id: 'R14',
+      tindakan_id: 'T05',
+      tindakan_dikonfirmasi: false,
+      next_node: 'SELESAI',
+    });
+    expect(entriMenungguKonfirmasi([r14])).toBeUndefined();
+    const kasus = {
+      current_node: 'P01' as const,
+      siklus: 2,
+      kunjungan_ke: 3,
+      kunjungan_terbuka: true,
+      jadwal_kontrol: null,
+    };
+    expect(tentukanPanel(kasus, [r14], { hariIni: '2026-12-14' })).toEqual({
+      jenis: 'pemeriksaan',
+      node: 'P01',
+    });
+  });
 });
 
 describe('tentukanPanel', () => {

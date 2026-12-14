@@ -13,6 +13,8 @@ export const ID_KASUS = {
   budi: '20000000-0000-4000-8000-000000000001',
   siti: '20000000-0000-4000-8000-000000000002',
   ahmad: '20000000-0000-4000-8000-000000000003',
+  dewi: '20000000-0000-4000-8000-000000000004',
+  rizky: '20000000-0000-4000-8000-000000000005',
 } as const;
 
 /** Waktu entri dibuat berurutan (created_at unik dan naik), mulai sedikit sebelum sekarang. */
@@ -165,6 +167,23 @@ export function prosedurPerawatan(nama: string, args: Row): HasilRpc {
     }
     case 'akhiri_kunjungan':
       return akhiriKunjungan(args);
+    case 'mulai_siklus_baru': {
+      const kasus = kasusById(args.p_kasus_id);
+      if (!kasus) return gagal('Data perawatan tidak ditemukan.', 'P0002');
+      if (kasus.status !== 'gagal') {
+        return gagal('Siklus baru hanya bisa dimulai jika perawatan gagal.');
+      }
+      Object.assign(kasus, {
+        siklus: Number(kasus.siklus) + 1,
+        status: 'aktif',
+        selesai: null,
+        current_node: 'P01',
+        jalur: null,
+        jadwal_kontrol: null,
+        kunjungan_terbuka: true,
+      });
+      return { data: { ...kasus }, error: null };
+    }
     default:
       return { data: null, error: null };
   }
@@ -279,5 +298,129 @@ export function isiKasusDemo(): void {
   supabaseFake.isi(
     'riwayat_entry',
     langkahSiti.map((l) => entriRiwayat({ ...siti, ...l })),
+  );
+}
+
+/** Langkah jalur bahagia P01 → P06 tidak sakit (kunjungan 1: P01–P05, kunjungan 2: P06). */
+function langkahSampaiP07(): Row[] {
+  return [
+    {
+      node_id: 'P01',
+      perawatan_ke: 1,
+      input: { hasil: 'bersih' },
+      rule_id: 'R01',
+      next_node: 'P02',
+    },
+    {
+      node_id: 'P02',
+      perawatan_ke: 2,
+      input: { hasil: 'tidak_sakit' },
+      rule_id: 'R03',
+      next_node: 'P03',
+    },
+    {
+      node_id: 'P03',
+      perawatan_ke: 3,
+      input: { hasil: 'negatif' },
+      rule_id: 'R05',
+      next_node: 'P04',
+    },
+    {
+      node_id: 'P04',
+      perawatan_ke: 4,
+      input: { perkusi: 'negatif', palpasi: 'negatif', mobilitas: 'negatif' },
+      rule_id: 'R07',
+      next_node: 'P05',
+    },
+    {
+      node_id: 'P05',
+      perawatan_ke: 6,
+      input: { jalur: 'sekali', status: 'selesai' },
+      rule_id: 'R09',
+      next_node: 'P06',
+    },
+    {
+      node_id: 'P06',
+      perawatan_ke: 7,
+      kunjungan_ke: 2,
+      input: { hasil: 'tidak_sakit' },
+      rule_id: 'R11',
+      next_node: 'P07',
+    },
+  ];
+}
+
+/**
+ * Kasus selesai seperti seed (drg.sinta): Dewi berhasil (P07 tidak sakit, T06) dan Rizky gagal
+ * (T01, T03, lalu P07 sakit, T05). Dipakai test halaman hasil akhir.
+ */
+export function isiKasusSelesai(): void {
+  supabaseFake.prosedur = prosedurPerawatan;
+  const selesai = {
+    current_node: 'SELESAI',
+    jalur: 'sekali',
+    kunjungan_ke: 3,
+    kunjungan_terbuka: false,
+  };
+  supabaseFake.baris('kasus_psa').push(
+    kasusBaru(ID_PASIEN.dewi, {
+      id: ID_KASUS.dewi,
+      ...selesai,
+      status: 'berhasil',
+      mulai: '2026-06-02T02:00:00',
+      selesai: '2026-12-07T03:00:00',
+      jumlah_langkah: 7,
+    }),
+    kasusBaru(ID_PASIEN.rizky, {
+      id: ID_KASUS.rizky,
+      ...selesai,
+      status: 'gagal',
+      mulai: '2026-05-13T02:00:00',
+      selesai: '2026-11-20T03:00:00',
+      jumlah_langkah: 10,
+    }),
+  );
+  const sinta = { dokter_id: idDemo('drg.sinta') };
+  const dewi = { ...sinta, kasus_id: ID_KASUS.dewi, pasien_id: ID_PASIEN.dewi };
+  const rizky = { ...sinta, kasus_id: ID_KASUS.rizky, pasien_id: ID_PASIEN.rizky };
+  const p07 = (hasil: string, rule_id: string, tindakan_id: string): Row => ({
+    node_id: 'P07',
+    perawatan_ke: 8,
+    kunjungan_ke: 3,
+    input: { hasil },
+    rule_id,
+    tindakan_id,
+    tindakan_dikonfirmasi: false,
+    next_node: 'SELESAI',
+  });
+  const [p01, ...lanjut] = langkahSampaiP07();
+  supabaseFake.baris('riwayat_entry').push(
+    ...[...langkahSampaiP07(), p07('tidak_sakit', 'R13', 'T06')].map((l) =>
+      entriRiwayat({ ...dewi, ...l }),
+    ),
+    ...[
+      {
+        node_id: 'P01',
+        perawatan_ke: 1,
+        input: { hasil: 'kotor' },
+        rule_id: 'R02',
+        tindakan_id: 'T01',
+        tindakan_dikonfirmasi: true,
+        next_node: 'P01',
+      },
+      p01,
+      ...lanjut.slice(0, 2),
+      {
+        node_id: 'P04',
+        perawatan_ke: 4,
+        input: { perkusi: 'positif', palpasi: 'negatif', mobilitas: 'negatif' },
+        rule_id: 'R08',
+        tindakan_id: 'T03',
+        tindakan_dikonfirmasi: true,
+        next_node: 'P03',
+      },
+      ...lanjut.slice(1),
+      p07('sakit', 'R14', 'T05'),
+    ].map((l) => entriRiwayat({ ...rizky, ...(l as Row) })),
   );
 }

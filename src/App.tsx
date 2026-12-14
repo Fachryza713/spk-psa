@@ -7,6 +7,7 @@ import { RUTE, SEMUA_PERAN, type RutePath } from './features/auth/akses';
 import { Forbidden } from './routes/Forbidden';
 import { Users } from './routes/admin/Users';
 import { Dashboard } from './routes/dokter/Dashboard';
+import { Hasil } from './routes/dokter/Hasil';
 import { Perawatan } from './routes/dokter/Perawatan';
 import { RekamMedis } from './routes/dokter/RekamMedis';
 import { DataPasien } from './routes/resepsionis/Pasien';
@@ -23,8 +24,6 @@ const AppShellDemo = import.meta.env.DEV
   ? lazy(() => import('./routes/dev/AppShellDemo').then((m) => ({ default: m.AppShellDemo })))
   : null;
 
-const DASHBOARD = { label: 'Dashboard pasien', to: '/dokter' };
-
 /** Isi tiap route FSD §2.1. Placeholder diganti halaman sesungguhnya di prompt-nya masing-masing. */
 const HALAMAN: Record<RutePath, ReactElement> = {
   '/admin/users': <Users />,
@@ -33,9 +32,7 @@ const HALAMAN: Record<RutePath, ReactElement> = {
   '/dokter': <Dashboard />,
   '/dokter/pasien/:id/perawatan': <Perawatan />,
   '/dokter/pasien/:id/rekam-medis': <RekamMedis />,
-  '/dokter/pasien/:id/hasil': (
-    <Segera judul="Hasil akhir" prompt="12" breadcrumbs={[DASHBOARD, { label: 'Hasil akhir' }]} />
-  ),
+  '/dokter/pasien/:id/hasil': <Hasil />,
   '/pohon-keputusan': <Segera judul="Pohon keputusan" prompt="13" />,
   '/tentang': <Segera judul="Tentang" prompt="14" />,
 };

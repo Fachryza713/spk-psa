@@ -39,6 +39,11 @@ export const msg38 = (node: string) => `Perawatan berikutnya dilanjutkan dari ${
 export const MSG_39 = 'Kunjungan disimpan. Pasien ada di daftar "Dalam perawatan".';
 export const MSG_41 = 'Belum ada langkah perawatan untuk pasien ini.';
 
+// Modul Hasil akhir (FSD §9.2).
+/** MSG-42 dialog: judul (dengan nomor siklus baru) dan isi. */
+export const msg42Judul = (siklusBaru: number) => `Mulai siklus ${siklusBaru} dari P01?`;
+export const MSG_42_ISI = 'Riwayat siklus sebelumnya tetap tersimpan.';
+
 // MSG-10..21 (modul Manajemen user) dipakai juga oleh Edge Function, jadi sumbernya di
 // supabase/functions/_shared/pesan.ts.
 export * from '@shared/pesan';

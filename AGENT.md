@@ -71,6 +71,7 @@ src/
     dokter/                   # dashboard.ts (kelompok per tab, urutan, sapaan), kunci query
     perawatan/                # stepper.ts (status P01–P07), panel.ts (panel aktif, BR-08/09), simpan.ts (evaluate → entri + patch), kontrol.ts (label kontrol, V-10), kunci query
     rekam-medis/              # group.ts (siklus → kunjungan → baris, log pindah, badge siklus), kunci query
+    hasil/                    # summary.ts (ringkasan hasil akhir FSD §9.2, status akhir dari basis pengetahuan)
   knowledge/
     psa-tree.ts               # basis pengetahuan: node P, tindakan T, aturan R (SATU-SATUNYA sumber)
     perawatan-map.ts          # mapping node → perawatan ke-1..8 (asumsi A2)
@@ -344,3 +345,7 @@ Catat di sini keputusan yang diambil saat implementasi, satu baris per keputusan
 - 2026-12-13 — Layout rekam medis mengikuti A6.7 (tautan kembali "← Perawatan" atau "← Hasil akhir" untuk kasus selesai, judul "Rekam medis · {nama}", tombol "Cetak"), bukan header pasien sticky halaman perawatan.
 - 2026-12-13 — Cetak (FR-RM-06): `@page` A4, AppShell memakai varian `print:` (tanpa min-width, padding, dan max-width), `print-color-adjust: exact` supaya warna chip dan badge ikut tercetak, kop dengan logo mark 32 px hanya saat cetak (bukan elemen `<header>`, karena `header` disembunyikan saat cetak). Footer disclaimer tetap ikut tercetak.
 - 2026-12-13 — "Mulai perawatan" di rekam medis kosong memanggil RPC `mulai_perawatan` (mengembalikan kasus yang sudah ada jika ada), lalu membuka halaman perawatan, sama dengan tombol dashboard.
+- 2026-12-14 — Halaman hasil akhir memakai kunci query perawatan (`kunciKasus`, `kunciRiwayat`); kasus belum ada atau `aktif` → `<Navigate>` ke perawatan. Tindakan status akhir (T05/T06) diambil dari aturan dengan `effect.status` (`tindakanStatusAkhir()`), kalimat alasan dari nama node + `hint` opsi entri penentu (`alasanHasil()`).
+- 2026-12-14 — Durasi hasil akhir = selisih hari kalender zona perangkat (`differenceInCalendarDays`); daftar tindakan menghitung semua `tindakan_id` riwayat lintas siklus, termasuk T05/T06 entri penentu (FSD §9.2).
+- 2026-12-14 — Entri yang mengakhiri kasus (R13/R14, `next_node = SELESAI`) tidak dianggap menunggu konfirmasi (`entriMenungguKonfirmasi()`), karena FSD §7.5 hanya menampilkan kartu rekomendasi jika `next ≠ SELESAI`. Tanpa ini, setelah siklus baru halaman perawatan menampilkan kartu T05 dari R14, bukan P01. `tindakan_dikonfirmasi` entri itu tetap `false` di database; RPC `mulai_siklus_baru` tidak diubah.
+- 2026-12-14 — Setelah "Mulai siklus baru", cache kasus diisi dari respons RPC lalu `['pasien']` di-invalidate, tanpa toast (FSD §9.2 tidak menyebut pesan); kunjungan tetap `kunjungan_ke` yang sama karena RPC membuka kunjungan tanpa menambah nomor (FSD §9.2).

@@ -638,3 +638,43 @@ Hasil dicek di browser (1440 px, Supabase asli), lalu data demo dipulihkan denga
 | A6.7: identitas satu baris | Kartu dengan grid label–nilai | FSD §9.1 meminta semua field pasien (termasuk telepon, alamat, keluhan); satu baris tidak muat. |
 | §B10.19: baris log pindah tanpa tanggal | Tanggal singkat di akhir kalimat log | Log bisa terjadi di hari lain dari kunjungan tempatnya disisipkan. |
 | A6.7: jam "09.10" | `HH.mm` zona perangkat | Sama dengan contoh; zona perangkat sama dengan tampilan waktu lain di aplikasi. |
+
+## Hasil prompt 12
+
+Tanggal 2026-12-14. Hasil akhir (`/dokter/pasien/:id/hasil`) dan siklus baru.
+
+### Sumber Figma
+
+Kuota Figma MCP habis setelah dua panggilan (`create_session` dan `get_screenshot` `16:2329`); `get_design_context` `16:2329` ditolak. **Terbaca:** screenshot `16:2329` (Hasil akhir gagal, Web). **Belum terbaca:** `16:2216` (berhasil), `20:8229` (dialog siklus baru), `17:4241`, `22:14965`, `22:15069` (Mobile). Ukuran diukur dari screenshot `16:2329`; varian berhasil memakai susunan yang sama dengan warna `success` (UI-UX §A6.8). Cocokkan ulang `16:2216` dan `20:8229` saat kuota kembali.
+
+Hasil dicek di browser (1440 px dan 1024 px, Supabase asli), lalu data demo dipulihkan dengan `npm run seed`:
+
+- `drg.sinta` → Dewi (seed): "PSA Berhasil", T06, "Kontrol paska 6 bulan: pasien tidak merasakan sakit (aturan R13).", 3 kunjungan, siklus 1, durasi 191 hari, tindakan T06 ×1.
+- Rizky (seed): "PSA Gagal pada siklus 1", T05, tindakan T01, T03, T05 ×1 → "Mulai siklus baru dari P01" → dialog MSG-42 "Mulai siklus 2 dari P01?" → halaman perawatan kartu P01, stepper Siklus 2; dashboard menampilkan Rizky di tab Dalam perawatan "Siklus 2 · Kunjungan 3 · Lanjutkan dari P01".
+- `drg.andi` → Ahmad "Buka kontrol" → tombol demo → P07 Tidak sakit → layar PSA Berhasil.
+
+### Yang dibangun dan sumbernya
+
+| Elemen | Kode | Sumber tampilan |
+|---|---|---|
+| Kolom tengah 720 px (`max-w-panel`), rata tengah, jarak atas 24 px | `routes/dokter/Hasil.tsx` | `16:2329` |
+| Lingkaran 88 px `danger-soft`/`success-soft` dengan ikon `CircleX`/`CircleCheck` 56 px | `Hasil.tsx` | `16:2329`, A6.8 |
+| Judul `text-stat` (32/40 700) | `Hasil.tsx` | `16:2329` |
+| Chip T + nama tindakan `text-body-strong` `danger`/`success` | `Hasil.tsx` | `16:2329` |
+| Kalimat alasan `ink-muted`: nama node + petunjuk opsi + aturan | `features/hasil/summary.ts` (`alasanHasil`) | `16:2329` |
+| Empat kartu ringkasan 4 kolom, jarak 12 px, label `text-label` `ink-muted`, nilai `text-title` | `Hasil.tsx` (`Ringkasan`) | `16:2329`, A6.8 |
+| Kartu "Tindakan yang diberikan": judul `text-label-strong`, baris dipisah garis `border`, chip T + nama + "×n" `text-caption` di kanan | `Hasil.tsx` (`DaftarTindakan`) | `16:2329` |
+| Tombol secondary "Lihat rekam medis" (ikon `FileText`) + primary "Mulai siklus baru dari P01" (ikon `RotateCcw`); baris info `text-caption` dengan ikon `Info` | `Hasil.tsx` | `16:2329` |
+| Dialog MSG-42: ikon `RotateCcw` di lingkaran `info-soft`, "Mulai siklus {n+1} dari P01?", isi "Riwayat siklus sebelumnya tetap tersimpan.", Batal + "Mulai siklus baru" | `Hasil.tsx` (komponen `Dialog`) | §B10.11, FSD §9.2 (`20:8229` belum terbaca) |
+
+### Perbedaan dan pilihan yang sengaja dipertahankan
+
+| Figma / dokumen | Kode | Alasan |
+|---|---|---|
+| `16:2329`: judul "PSA gagal" | "PSA Gagal pada siklus {n}"; berhasil "PSA Berhasil" | Teks diminta prompt 12 dan A6.8; nomor siklus membantu saat pasien gagal lebih dari sekali. |
+| `16:2329`: tombol "Mulai siklus 2 dari P01" | "Mulai siklus baru dari P01"; nomor siklus ada di judul dialog MSG-42 | Label diminta prompt 12. |
+| `16:2329`: tanpa "Kembali ke dashboard" | Gagal: tautan ghost "Kembali ke dashboard" di kiri; berhasil: secondary "Lihat rekam medis" + primary "Kembali ke dashboard" (A6.8) | Prompt 12 meminta kedua tombol; satu tombol primary per layar tetap terjaga. |
+| `16:2329` dan A6.8: ringkasan tanpa durasi | Keterangan "Durasi {n} hari" di bawah tanggal kartu Selesai (kartu ±20 px lebih tinggi) | FSD §9.2 mewajibkan durasi; kartu kelima membuat tanggal tidak muat di 1024 px. |
+| `16:2329`: daftar tindakan tanpa T05 | Semua `tindakan_id` riwayat dihitung, termasuk T05/T06 entri penentu | FSD §9.2: "daftar unik `entry.tindakanId` beserta jumlahnya". |
+| `16:2329`: "pasien masih merasa sakit" | "pasien merasakan sakit" | Diambil dari `hint` opsi basis pengetahuan, tidak ditulis di komponen. |
+| `16:2329`: topbar dengan tanggal, sidebar bermerek | Kerangka prompt 05 | Di luar cakupan prompt 12 (sama dengan catatan prompt 08). |
