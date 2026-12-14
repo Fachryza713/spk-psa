@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Info, Plus, Trash2, UsersRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { MemuatHalaman } from '@/components/layout/MemuatHalaman';
+import { SkeletonTabel } from '@/components/ui/Skeleton';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { useBreadcrumbs } from '@/components/layout/breadcrumb-context';
 import { Badge } from '@/components/ui/Badge';
@@ -104,7 +104,17 @@ export function Users() {
       />
 
       {users.isPending ? (
-        <MemuatHalaman />
+        <SkeletonTabel
+          label="Memuat daftar user…"
+          kolom={[
+            { judul: 'Nama' },
+            { judul: 'Username', className: 'w-[180px]' },
+            { judul: 'Peran', className: 'w-[200px]' },
+            { judul: 'Pasien aktif', className: 'w-[120px]' },
+            { judul: 'Dibuat', className: 'w-[140px]' },
+            { judul: <span className="sr-only">Aksi</span>, className: 'w-16' },
+          ]}
+        />
       ) : users.isError ? (
         <Banner variant="error">
           {pesanError(users.error)}{' '}

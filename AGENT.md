@@ -53,7 +53,6 @@ src/
   App.tsx                     # router + layout
   routes/                     # satu file per halaman (lihat PRD §10)
     Login.tsx
-    Segera.tsx                # placeholder halaman yang belum dibuat (dihapus setelah semua prompt)
     admin/Users.tsx
     resepsionis/Pasien.tsx
     resepsionis/PasienBaru.tsx
@@ -62,7 +61,7 @@ src/
     dokter/RekamMedis.tsx
     dokter/Hasil.tsx
     PohonKeputusan.tsx
-    Tentang.tsx
+    Tentang.tsx               # info TA, CDSS, batasan, keamanan prototype (FR-SYS-03, NFR-SEC-04)
     Forbidden.tsx
   features/
     auth/                     # AuthProvider + useAuth, akses.ts (route → peran, ?redirect), akun-demo.ts
@@ -87,7 +86,7 @@ src/
     kasus.ts                  # KasusPSA + RiwayatEntry
     seed.ts
   components/
-    ui/                       # Button, Badge, Chip, Card, Dialog, Sheet, Input, Select, RadioCard, Segmented, Toast, Table, EmptyState
+    ui/                       # Button, Badge, Chip, Card, Dialog, Sheet, Input, Select, RadioCard, Segmented, Toast, Table, EmptyState, Skeleton
     layout/                   # AppShell, AppLayout (route layout + dialog Keluar), Sidebar, Topbar, RequireRole
     perawatan/                # Stepper, KartuPemeriksaan, KartuRekomendasi, KartuJadwalKontrol, HeaderPasien
     rekam-medis/              # IdentitasPasien, TimelineRekamMedis (BarisEntri, BarisPindah)
@@ -110,6 +109,8 @@ supabase/
                               # auth-email.ts, http.ts, admin-users.ts, reset-demo.ts, seed.ts; diuji Vitest
     admin-users/              # index.ts + deno.json (import map)
     reset-demo/
+scripts/                      # seed, seed:generate, cek-pesan (katalog FSD §11 vs kode)
+e2e/                          # Playwright: psa (kriteria 5, 8), penerimaan (1–4, 6, 7, 9–11), demo (USER-WORKFLOW §10)
 ```
 
 id dan no. RM dibuat database (no. RM lewat trigger `set_no_rm`, BR-05).
@@ -355,3 +356,10 @@ Catat di sini keputusan yang diambil saat implementasi, satu baris per keputusan
 - 2026-12-14 — Panah kembali (T → P) memakai edge kustom `lajur`: jalur siku melalui x tetap di kanan (`LAJUR_KEMBALI`, minimal 24 px di kanan node) supaya loop panjang (R08, R12, R14) tidak menabrak node. `smoothstep` bawaan menaruh belokan berbeda-beda untuk sambungan kanan → kanan.
 - 2026-12-14 — Sorotan jalur (`hitungJalur`): entri siklus terpilih menandai node dan edge `aturan-{R}`; edge `kembali`/`lanjut` disorot jika entri berikutnya berada di node tujuan, atau tindakan terakhir sudah dikonfirmasi dan kasus berada di node tujuan; `siklus-baru-R14` disorot jika kasus sudah di siklus berikutnya. Node posisi kasus saat ini ikut disorot (siklus aktif). Sisanya `opacity-35`. Hanya peran dokter yang memakai `?pasien=`; pasien lain atau id tidak valid → toast MSG-40 dan parameter dihapus. Pengecekan UUID dipindah ke `lib/uuid.ts` (dipakai juga `RequireRole`).
 - 2026-12-14 — Kanvas React Flow: tanpa drag, sambung, pilih, atau fokus elemen; node P berupa `<button>` (aria-pressed) dengan `pointer-events: all` karena React Flow mematikan pointer events node yang tidak bisa dipilih. Tampilan awal lebar-pas dan rata atas (pohon jauh lebih tinggi daripada lebar), gulir untuk menggeser; tombol fit view di kontrol. `color-scheme: light` dipaksa karena CSS React Flow memakai `light-dark()` dan aplikasi hanya punya tema terang. Atribusi "React Flow" tetap tampil (lisensi MIT, `proOptions` tidak dipakai). Halaman di-lazy-load agar React Flow (±265 kB) tidak masuk bundle utama.
+- 2026-12-14 — Loading data Supabase memakai kerangka (`components/ui/Skeleton.tsx`): `SkeletonTabel` dengan judul kolom asli (daftar user, data pasien), kerangka dashboard dokter, `SkeletonHalaman` untuk halaman pasien dan guard pasien. Spinner `MemuatHalaman` tinggal untuk sesi login dan chunk lazy. Kerangka `aria-hidden`, diumumkan sekali lewat `role="status"`.
+- 2026-12-14 — Teks pesan dicek otomatis: `scripts/pesan-katalog.ts` membaca tabel FSD §11 dan membandingkannya dengan konstanta pesan (placeholder katalog dimasukkan ke fungsi pembentuk pesan); dijalankan `npm run cek:pesan` dan Vitest. MSG-50/51 tidak dipakai karena data di Supabase, bukan localStorage.
+- 2026-12-14 — `@axe-core/react` hanya di mode dev, lewat import dinamis di `main.tsx` supaya tidak masuk build produksi. Layar memuat sesi (`MemuatHalaman penuh`) diberi `<main>` dan `<h1>` tersembunyi karena berada di luar AppShell.
+- 2026-12-14 — `Card` berjudul dengan `as="section"` otomatis `aria-labelledby` ke judulnya, jadi menjadi region bernama (kecuali nama diberi sendiri).
+- 2026-12-14 — Target klik: tombol zoom React Flow (26 px) dan tutup toast (24 px) diperbesar ke 40 px; tombol ikon 36 px dari komponen Figma dan tombol peta gigi 26 px dibiarkan (dicatat di `docs/QA-REPORT.md`).
+- 2026-12-14 — Uji e2e Playwright memakai Chrome terpasang (`channel: 'chrome'`), satu worker; setiap file menjalankan `npm run seed` di `beforeAll` dan `globalTeardown` mengisi ulang data demo, karena uji mengubah data project Supabase yang sama dengan demo.
+- 2026-12-14 — Keterbatasan keamanan di halaman Tentang dan README ditulis sesuai backend Supabase (sesi di localStorage, password demo, RLS belum diaudit), karena rumusan NFR-SEC-04 ("password tanpa hash, data di browser") berasal dari rencana localStorage dan tidak berlaku lagi.

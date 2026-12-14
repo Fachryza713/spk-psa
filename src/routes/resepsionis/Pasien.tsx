@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ArrowLeftRight, Search, SearchX, UserPlus, UsersRound } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { MemuatHalaman } from '@/components/layout/MemuatHalaman';
+import { SkeletonTabel } from '@/components/ui/Skeleton';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { useBreadcrumbs } from '@/components/layout/breadcrumb-context';
 import { Banner } from '@/components/ui/Banner';
@@ -256,7 +256,18 @@ export function DataPasien() {
         </div>
 
         {daftar.isPending ? (
-          <MemuatHalaman />
+          <SkeletonTabel
+            label="Memuat data pasien…"
+            kolom={[
+              { judul: 'No. RM', className: 'w-[150px]' },
+              { judul: 'Nama' },
+              { judul: 'Gigi', className: 'w-[72px]' },
+              { judul: 'Dokter', className: 'w-[190px]' },
+              { judul: 'Status', className: 'w-[180px]' },
+              { judul: 'Terdaftar', className: 'w-[120px]' },
+              { judul: <span className="sr-only">Aksi</span>, className: 'w-[140px]' },
+            ]}
+          />
         ) : daftar.isError ? (
           <Banner variant="error">
             {pesanError(daftar.error)}{' '}

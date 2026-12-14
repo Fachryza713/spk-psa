@@ -8,6 +8,14 @@ import { AuthProvider } from './features/auth/AuthProvider';
 import { queryClient } from './lib/queryClient';
 import './index.css';
 
+// Pemeriksaan aksesibilitas otomatis (§B13): hanya mode dev, hasilnya di console browser.
+// Import dinamis supaya axe-core tidak ikut ke build produksi.
+if (import.meta.env.DEV) {
+  void Promise.all([import('@axe-core/react'), import('react'), import('react-dom')]).then(
+    ([axe, react, reactDom]) => axe.default(react.default, reactDom.default, 1000),
+  );
+}
+
 const rootElement = document.getElementById('root');
 if (!rootElement) {
   throw new Error('Elemen #root tidak ditemukan di index.html.');

@@ -114,20 +114,45 @@ npm run seed:generate   # bangun ulang supabase/functions/_shared/seed-data.json
 npm run dev
 ```
 
-Buka http://localhost:5173. Halaman sementara menampilkan "SPK PSA — setup OK" dan mencatat hasil `supabase.auth.getSession()` di console browser.
+Buka http://localhost:5173 lalu login dengan salah satu akun demo. Di mode dev, `@axe-core/react` mencatat masalah aksesibilitas di console browser; halaman contoh komponen ada di `/_ui` (hanya mode dev).
 
-| Script                                | Fungsi                                                             |
-| ------------------------------------- | ------------------------------------------------------------------ |
-| `npm run dev`                         | Server pengembangan                                                |
-| `npm run build`                       | Typecheck lalu build produksi ke `dist/`                           |
-| `npm run preview`                     | Menjalankan hasil build                                            |
-| `npm run test` / `npm run test:watch` | Vitest                                                             |
-| `npm run lint`                        | ESLint                                                             |
-| `npm run format`                      | Prettier                                                           |
-| `npm run typecheck`                   | `tsc -b`                                                           |
-| `npm run db:types`                    | Membuat `src/types/database.ts` dari project Supabase yang di-link |
-| `npm run seed`                        | Mengisi ulang data demo (hapus semua data dan user Auth)           |
-| `npm run seed:generate`               | Membangun ulang `seed-data.json` dari mesin inferensi              |
+| Script                                | Fungsi                                                                |
+| ------------------------------------- | --------------------------------------------------------------------- |
+| `npm run dev`                         | Server pengembangan                                                   |
+| `npm run build`                       | Typecheck lalu build produksi ke `dist/`                              |
+| `npm run preview`                     | Menjalankan hasil build                                               |
+| `npm run test` / `npm run test:watch` | Vitest                                                                |
+| `npm run test:e2e`                    | Playwright (butuh `.env.local` dan Edge Function; mengubah data demo) |
+| `npm run cek:pesan`                   | Bandingkan teks pesan di kode dengan katalog FSD §11                  |
+| `npm run lint`                        | ESLint                                                                |
+| `npm run format`                      | Prettier                                                              |
+| `npm run typecheck`                   | `tsc -b`                                                              |
+| `npm run db:types`                    | Membuat `src/types/database.ts` dari project Supabase yang di-link    |
+| `npm run seed`                        | Mengisi ulang data demo (hapus semua data dan user Auth)              |
+| `npm run seed:generate`               | Membangun ulang `seed-data.json` dari mesin inferensi                 |
+
+## Uji end-to-end
+
+`npm run test:e2e` menjalankan Playwright (`e2e/`) dengan Google Chrome yang terpasang (tanpa unduhan browser) terhadap project Supabase yang sama. Setiap file uji menjalankan `npm run seed` lebih dulu, dan data demo dipulihkan lagi setelah uji selesai, jadi **jangan jalankan saat demo berlangsung**. Server dev dipakai ulang jika sudah jalan.
+
+| File                     | Isi                                                             |
+| ------------------------ | --------------------------------------------------------------- |
+| `e2e/psa.spec.ts`        | Kriteria PRD §12 nomor 5 (jalur bahagia) dan 8 (multikunjungan) |
+| `e2e/penerimaan.spec.ts` | Kriteria 1–4, 6, 7, 9–11                                        |
+| `e2e/demo.spec.ts`       | Skenario demo USER-WORKFLOW §10                                 |
+
+Hasil terakhir dan checklist aksesibilitas ada di `docs/QA-REPORT.md`.
+
+## Keterbatasan keamanan (prototype)
+
+Aplikasi ini prototype tugas kuliah, bukan sistem rekam medis produksi (NFR-SEC-04, juga di halaman Tentang):
+
+- Akun demo memakai password pendek dan ditampilkan di halaman login (sembunyikan dengan `VITE_SHOW_DEMO_ACCOUNTS=false`).
+- Password minimal 6 karakter, tanpa aturan kekuatan dan tanpa verifikasi dua langkah. Password disimpan Supabase Auth dalam bentuk hash.
+- Token sesi login disimpan di `localStorage` browser; orang lain di browser yang sama bisa melanjutkan sesi sampai pengguna keluar.
+- Hak akses dijaga Row Level Security, tetapi belum diaudit secara independen dan tidak ada log akses data pasien.
+- "Reset data demo" dan `npm run seed` menghapus seluruh data tanpa cadangan.
+- Jangan memasukkan data pasien sungguhan.
 
 ## Dokumen
 
@@ -140,6 +165,7 @@ Buka http://localhost:5173. Halaman sementara menampilkan "SPK PSA — setup OK"
 | `docs/USER-WORKFLOW.md`                         | Alur per peran dan use case                                 |
 | `docs/UI-UX-DESIGN-SYSTEM.md`, `docs/DESIGN.md` | Token, komponen, wireframe                                  |
 | `docs/figma-map.md`                             | Peta frame Figma ke layar dan perbandingan token            |
+| `docs/QA-REPORT.md`                             | Hasil uji penerimaan, skenario demo, aksesibilitas          |
 
 Desain Figma: [SPK PSA — Desain Antarmuka (Web & Mobile)](https://www.figma.com/design/s2zTfXzqQLVN59hVgVj1KG/SPK-PSA-%E2%80%94-Desain-Antarmuka--Web---Mobile---Copy---Copy-).
 

@@ -3,7 +3,7 @@ import { ArrowLeft, ClipboardList, GitFork, Printer } from 'lucide-react';
 import { useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useBreadcrumbs } from '@/components/layout/breadcrumb-context';
-import { MemuatHalaman } from '@/components/layout/MemuatHalaman';
+import { SkeletonHalaman } from '@/components/ui/Skeleton';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { IdentitasPasien } from '@/components/rekam-medis/IdentitasPasien';
 import { BarisPindah, TimelineRekamMedis } from '@/components/rekam-medis/TimelineRekamMedis';
@@ -67,7 +67,7 @@ export function RekamMedis() {
       </Banner>
     );
   }
-  if (!pasienQ.data || !entriQ.data || !logQ.data) return <MemuatHalaman />;
+  if (!pasienQ.data || !entriQ.data || !logQ.data) return <SkeletonHalaman />;
 
   const pasien = pasienQ.data;
   const selesai = pasien.kasus_status === 'berhasil' || pasien.kasus_status === 'gagal';

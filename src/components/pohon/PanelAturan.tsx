@@ -17,6 +17,7 @@ export interface PanelAturanProps {
 }
 
 const ID_ISI = 'panel-aturan-isi';
+const ID_JUDUL = 'panel-aturan-judul';
 
 /**
  * Panel kanan halaman pohon keputusan (A6.9, FR-PHN-03): detail node pemeriksaan yang diklik
@@ -55,7 +56,9 @@ export function PanelAturan({
       )}
     >
       <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2">
-        <h2 className="text-heading text-ink">Aturan (R01–R14)</h2>
+        <h2 id={ID_JUDUL} className="text-heading text-ink">
+          Aturan (R01–R14)
+        </h2>
         <Button
           variant="ghost"
           size="icon"
@@ -67,7 +70,14 @@ export function PanelAturan({
           <PanelRightClose aria-hidden="true" strokeWidth={1.75} />
         </Button>
       </div>
-      <div id={ID_ISI} className="min-h-0 flex-1 overflow-y-auto">
+      <div
+        id={ID_ISI}
+        // Area gulir bisa difokus supaya tabel bisa digulir dengan keyboard (§B13).
+        tabIndex={0}
+        role="region"
+        aria-labelledby={ID_JUDUL}
+        className="min-h-0 flex-1 overflow-y-auto focus-visible:outline-offset-[-2px]"
+      >
         {dipilih && <DetailNode node={dipilih} onTutup={onTutupDetail} />}
         <TabelAturan dilalui={dilalui} />
       </div>

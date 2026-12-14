@@ -13,7 +13,7 @@ import { RekamMedis } from './routes/dokter/RekamMedis';
 import { DataPasien } from './routes/resepsionis/Pasien';
 import { PasienBaru } from './routes/resepsionis/PasienBaru';
 import { Login } from './routes/Login';
-import { Segera } from './routes/Segera';
+import { Tentang } from './routes/Tentang';
 
 // Halaman pembanding komponen dengan Figma, hanya saat pengembangan (prompt 01).
 // Di build produksi import.meta.env.DEV = false, jadi kode dan route ini dibuang.
@@ -43,7 +43,7 @@ const HALAMAN: Record<RutePath, ReactElement> = {
       <PohonKeputusan />
     </Suspense>
   ),
-  '/tentang': <Segera judul="Tentang" prompt="14" />,
+  '/tentang': <Tentang />,
 };
 
 /** Router lengkap FSD §2.1. Guard per route ada di `RequireRole`. */

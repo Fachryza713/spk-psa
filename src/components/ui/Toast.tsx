@@ -43,7 +43,7 @@ export function Toast({ variant, message, onClose, className }: ToastProps) {
           type="button"
           onClick={onClose}
           aria-label="Tutup notifikasi"
-          className="-mr-1 flex size-6 shrink-0 items-center justify-center rounded-sm text-ink-muted outline-none transition-colors duration-fast hover:bg-surface-muted hover:text-ink focus-visible:shadow-focus"
+          className="-my-2 -mr-3 flex size-10 shrink-0 items-center justify-center rounded-sm text-ink-muted outline-none transition-colors duration-fast hover:bg-surface-muted hover:text-ink focus-visible:shadow-focus"
         >
           <X aria-hidden="true" strokeWidth={1.75} className="size-4" />
         </button>

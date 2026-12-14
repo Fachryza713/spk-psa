@@ -80,10 +80,12 @@ function NodePohonView({ data }: NodeProps<NodePohon>) {
         <Flag aria-hidden="true" strokeWidth={1.75} className="size-4 shrink-0" />
       )}
       {data.kode && (
-        <CodeChip
-          kode={data.kode}
-          className={data.jenis === 'pemeriksaan' ? 'bg-surface' : undefined}
-        />
+        <>
+          <CodeChip
+            kode={data.kode}
+            className={data.jenis === 'pemeriksaan' ? 'bg-surface' : undefined}
+          />{' '}
+        </>
       )}
       <span className="line-clamp-2 min-w-0 text-left">{data.judul}</span>
     </>
@@ -113,10 +115,11 @@ function NodePohonView({ data }: NodeProps<NodePohon>) {
             terpilih && 'shadow-focus',
           )}
           aria-pressed={terpilih}
-          aria-label={`${data.kode} ${data.judul}: tampilkan petunjuk`}
           onClick={() => onPilih(data.node as NodeId)}
         >
           {isi}
+          {/* Nama aksesibel = teks terlihat + akibatnya (WCAG 2.5.3 label in name). */}
+          <span className="sr-only">, tampilkan petunjuk</span>
         </button>
       ) : (
         <div className={kelas}>{isi}</div>
@@ -283,7 +286,12 @@ export function DiagramPohon({ graf, dipilih, onPilih, className }: DiagramPohon
           ariaLabelConfig={LABEL_ARIA}
         >
           <Background gap={24} size={1} color="var(--border)" />
-          <Controls showInteractive={false} position="bottom-left" />
+          {/* Tombol zoom bawaan 26 px diperbesar ke 40 px (target klik §B13). */}
+          <Controls
+            showInteractive={false}
+            position="bottom-left"
+            className="[&_.react-flow\_\_controls-button]:size-10 [&_svg]:!max-h-4 [&_svg]:!max-w-4"
+          />
         </ReactFlow>
       </div>
     </DiagramContext.Provider>

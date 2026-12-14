@@ -13,6 +13,7 @@ import { MSG_40 } from '@/lib/pesan';
 import { isUuid } from '@/lib/uuid';
 import type { Role } from '@/types/role';
 import { MemuatHalaman } from './MemuatHalaman';
+import { SkeletonHalaman } from '@/components/ui/Skeleton';
 
 /** `/login?redirect=<path>`; garis miring dibiarkan supaya URL tetap mudah dibaca. */
 function urlLogin(pathname: string, search: string): string {
@@ -70,7 +71,7 @@ function PastikanPasien({ dokterId, children }: { dokterId: string; children: Re
       </div>
     );
   }
-  if (!query.isSuccess) return <MemuatHalaman />;
+  if (!query.isSuccess) return <SkeletonHalaman />;
   if (query.data?.dokter_id !== dokterId) return <Navigate replace to="/403" />;
   return <>{children}</>;
 }

@@ -7,7 +7,14 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage', 'supabase/.temp', 'src/types/database.ts']),
+  globalIgnores([
+    'dist',
+    'coverage',
+    'supabase/.temp',
+    'src/types/database.ts',
+    'test-results',
+    'playwright-report',
+  ]),
   {
     files: ['**/*.{js,ts,tsx}'],
     extends: [js.configs.recommended, prettier],
@@ -26,7 +33,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['scripts/**/*.ts', '*.config.{js,ts}'],
+    files: ['scripts/**/*.ts', 'e2e/**/*.ts', '*.config.{js,ts}'],
     languageOptions: { globals: globals.node },
   },
   {

@@ -436,7 +436,7 @@ Figma MCP masih terkena batas panggilan paket Starter (`get_screenshot` `6:207` 
 | 403: tengah layar, ikon `ShieldX` di lingkaran `danger-soft`, "403" mono, judul, MSG-06, tombol primary | `src/routes/Forbidden.tsx` | FSD §3.3; pola EmptyState §B10.15 |
 | Dialog Keluar (MSG-04), tombol "Keluar" primary | `src/components/layout/AppLayout.tsx` + `Dialog` | `Dialog` prompt 01 (acuan `20:7802` dari deskripsi komponen) |
 | Topbar kanan: nama + `Badge` peran netral + avatar inisial | `src/components/layout/Topbar.tsx` | Prompt 05 meminta badge peran; prompt 01 memakai teks Caption |
-| Placeholder halaman yang belum dibuat ("Segera dibangun (prompt NN)") | `src/routes/Segera.tsx` | `EmptyState` di dalam `Card` |
+| Placeholder halaman yang belum dibuat ("Segera dibangun (prompt NN)") | `src/routes/Segera.tsx` (dihapus di prompt 14) | `EmptyState` di dalam `Card` |
 
 ## Hasil prompt 06
 
@@ -717,3 +717,50 @@ Hasil dicek di browser (1440 px dan 1024 px, Supabase asli, data seed tidak diub
 | Fit view seluruh diagram saat dibuka | Lebar pas dan rata atas, gulir untuk turun; tombol fit view tetap ada | Pohon ±1.400 px tinggi; fit view penuh membuat teks node ±6 px dan tidak terbaca di 1024 px. |
 | T03 dan T05 sebagai satu node | Dua node masing-masing (`T03-R06`/`T03-R08`, `T05-R12`/`T05-R14`) | Diminta prompt 13; tiap aturan punya panah kembali sendiri sehingga tidak ada garis bersilangan. |
 | Atribusi "React Flow" | Tetap tampil di pojok kanan bawah | Tidak memakai `proOptions.hideAttribution` (paket berbayar). |
+
+## Hasil prompt 14
+
+Tanggal 2026-12-14. Halaman Tentang (`/tentang`), perapian, dan uji penerimaan (`docs/QA-REPORT.md`).
+
+### Sumber Figma
+
+Kuota Figma MCP (paket Starter) habis sejak awal hari: `get_screenshot` `16:2454` ditolak, jadi langkah "bandingkan setiap layar dengan `get_screenshot`" **belum bisa dijalankan**. Frame yang belum pernah terbaca dan perlu dicocokkan saat kuota kembali:
+
+| Layar | Frame |
+|---|---|
+| Tentang (Web, Mobile) | `16:2838`, `17:5266` |
+| Pohon keputusan | `16:2454`, `17:4322` |
+| Hasil akhir berhasil, dialog siklus baru | `16:2216`, `20:8229` |
+| Rekam medis, cetak, kosong (Mobile) | `16:1999`, `25:17879`, `43:23058` |
+| Perawatan | `10:1233`, `10:1745`, `18:7558`, `10:1974`, `10:2212`, `20:7979`, `22:14003`, `22:14238` |
+| Dashboard | `9:1020`, `25:16701`, `20:8815` |
+| Komponen | lihat "Hasil prompt 01" (Toast `3:155`, Radio Card `4:45`, Sidebar `5:52`, dll.) |
+
+Perbedaan yang tercatat di bagian prompt 01–13 tetap berlaku; tidak ada perbedaan baru yang bisa dipastikan tanpa membaca frame.
+
+Hasil dicek di browser (1440 px dan 1024 px, Supabase asli): halaman Tentang untuk ketiga peran, kerangka loading saat jaringan diperlambat, dan sapuan axe-core di 29 keadaan layar (0 pelanggaran).
+
+### Yang dibangun dan sumbernya
+
+| Elemen | Kode | Sumber tampilan |
+|---|---|---|
+| Kartu pembuka: `logo-full.png` lebar 240 px, judul "Tentang SPK PSA" `text-display`, ringkasan `ink-muted` | `routes/Tentang.tsx` | Prompt 14, PRD §1 |
+| Dua kartu berdampingan: "Tugas akhir acuan" (`dl`: judul `cite`, penulis, prodi, pembimbing, tautan DSpace dengan ikon `ExternalLink`, tab baru) dan "Anggota kelompok" (nama + NIM mono) | `Tentang.tsx` | DESIGN.md §5.8, PRD kepala dokumen dan §13 |
+| Tabel "Kategori CDSS": kategori (baris header), badge `success` "Ya" / `neutral` "Tidak" dengan ikon, alasan `ink-muted` | `Tentang.tsx` + `Table`, `Badge` | DESIGN.md §5.8, PRD §4, SRS C-03/C-04 |
+| "Batasan sistem" dan "Keterbatasan keamanan prototype" berdampingan, daftar berpoin | `Tentang.tsx` | SRS §2.5, NFR-SEC-04 |
+| Disclaimer: `Banner` info (amber khusus tindakan T, §B2.2) dengan MSG-34 | `Tentang.tsx` | DESIGN.md §5.8 |
+| Tiga kartu fitur pengembangan bergaris putus-putus `border-strong`, ikon di kotak `surface-muted`, badge netral "Belum tersedia" (ikon `Hourglass`) | `Tentang.tsx` | PRD §8 "Fitur pengembangan", DESIGN.md §5.8 |
+| Kerangka loading (bar `border` berdenyut di kartu dan tabel dengan judul kolom asli) | `components/ui/Skeleton.tsx` | §A7 ("pakai skeleton di tabel dan kartu"); tidak ada frame Figma |
+| Keterangan "Belum diisi: …" di samping "Simpan hasil" yang nonaktif | `KartuPemeriksaan.tsx` | DESIGN.md §8 (state input belum lengkap) |
+
+### Perbedaan dan pilihan yang sengaja dipertahankan
+
+| Figma / dokumen | Kode | Alasan |
+|---|---|---|
+| `16:2838` belum terbaca | Tata letak dari DESIGN.md §5.8 dan pola kartu/tabel yang sudah ada | Kuota Figma MCP habis. |
+| PRD §8: kartu "Segera hadir" | "Belum tersedia" | Label diminta DESIGN.md §5.8 dan prompt 14. |
+| NFR-SEC-04: "password tanpa hash, data di browser" | Daftar keterbatasan sesuai backend Supabase (password di-hash Supabase Auth; sesi di localStorage; akun demo; RLS belum diaudit) | Rumusan lama berasal dari rencana localStorage. |
+| Tombol tutup toast 24 px (§B10.13) | Area klik 40 px, ikon tetap 16 px, tinggi toast tidak berubah (margin negatif) | Target klik §B13. |
+| Tombol zoom React Flow 26 px | 40 px | Target klik §B13. |
+| "Tutup sorotan" ghost (prompt 13) | `secondary` | Kontras `primary` di atas `primary-soft` 4,38:1 (< 4,5:1). |
+

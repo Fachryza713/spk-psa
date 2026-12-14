@@ -3,7 +3,7 @@ import { CircleCheck, CircleX, FileText, Info, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useBreadcrumbs } from '@/components/layout/breadcrumb-context';
-import { MemuatHalaman } from '@/components/layout/MemuatHalaman';
+import { SkeletonHalaman } from '@/components/ui/Skeleton';
 import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
@@ -62,7 +62,7 @@ export function Hasil() {
       </Banner>
     );
   }
-  if (!pasienQ.data || kasusQ.data === undefined || !riwayatQ.data) return <MemuatHalaman />;
+  if (!pasienQ.data || kasusQ.data === undefined || !riwayatQ.data) return <SkeletonHalaman />;
 
   const kasus = kasusQ.data;
   // FSD §9.2: hanya untuk kasus yang sudah selesai; kasus aktif atau belum ada → perawatan.

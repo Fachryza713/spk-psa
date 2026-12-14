@@ -3,7 +3,7 @@ import { LogOut, Stethoscope } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useBreadcrumbs } from '@/components/layout/breadcrumb-context';
-import { MemuatHalaman } from '@/components/layout/MemuatHalaman';
+import { Memuat, SkeletonHalaman, SkeletonKartu } from '@/components/ui/Skeleton';
 import { HeaderPasien } from '@/components/perawatan/HeaderPasien';
 import { KartuJadwalKontrol } from '@/components/perawatan/KartuJadwalKontrol';
 import { KartuKontrolBelumWaktunya } from '@/components/perawatan/KartuKontrolBelumWaktunya';
@@ -78,7 +78,7 @@ export function Perawatan() {
       </Banner>
     );
   }
-  if (!pasienQ.data || kasusQ.data === undefined || !riwayatQ.data) return <MemuatHalaman />;
+  if (!pasienQ.data || kasusQ.data === undefined || !riwayatQ.data) return <SkeletonHalaman />;
 
   const pasien = pasienQ.data;
   const kasus = kasusQ.data;
@@ -206,7 +206,9 @@ function RuangPerawatan({ pasien, kasus, riwayat }: RuangPerawatanProps) {
         </button>
       </Banner>
     ) : (
-      <MemuatHalaman />
+      <Memuat label="Memuat pemeriksaan…">
+        <SkeletonKartu baris={4} />
+      </Memuat>
     );
   } else if (panel) {
     isiPanel = (

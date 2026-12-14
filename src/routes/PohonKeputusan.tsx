@@ -223,7 +223,7 @@ function useSorotanPasien(pasienId: string | null, graf: ReturnType<typeof build
         )}
         <ButtonLink
           to="/pohon-keputusan"
-          variant="ghost"
+          variant="secondary"
           size="sm"
           className="ml-auto"
           iconLeft={<X aria-hidden="true" strokeWidth={1.75} />}

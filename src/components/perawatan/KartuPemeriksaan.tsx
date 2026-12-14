@@ -45,12 +45,15 @@ export function KartuPemeriksaan({
   const [catatan, setCatatan] = useState('');
   const judulRef = useRef<HTMLHeadingElement>(null);
   const judulId = useId();
+  const kurangId = useId();
 
   useEffect(() => {
     if (fokus) judulRef.current?.focus();
   }, [fokus]);
 
   const belumDiisi = validateInput(node, input);
+  // State "input belum lengkap" (DESIGN.md §8): tombol nonaktif disertai alasan yang terbaca.
+  const labelBelumDiisi = def.fields.filter((f) => belumDiisi.includes(f.key)).map((f) => f.label);
   const ubah = (key: string) => (value: string) => setInput((lama) => ({ ...lama, [key]: value }));
   const jenis = jenisKontrol(def.fields);
 
@@ -119,9 +122,15 @@ export function KartuPemeriksaan({
           />
         </Field>
 
-        <div className="flex justify-end">
+        <div className="flex items-center justify-end gap-4">
+          {labelBelumDiisi.length > 0 && (
+            <p id={kurangId} className="text-label text-ink-muted">
+              Belum diisi: {labelBelumDiisi.join(', ')}.
+            </p>
+          )}
           <Button
             type="submit"
+            aria-describedby={labelBelumDiisi.length > 0 ? kurangId : undefined}
             disabled={belumDiisi.length > 0 || menyimpan}
             aria-busy={menyimpan || undefined}
             iconLeft={menyimpan ? <IkonMemuat /> : undefined}

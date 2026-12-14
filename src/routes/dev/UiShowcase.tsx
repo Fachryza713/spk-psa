@@ -34,6 +34,7 @@ import { Textarea } from '@/components/ui/Textarea';
 import { Toast } from '@/components/ui/Toast';
 import { useToast } from '@/components/ui/toast-context';
 import { Tooltip } from '@/components/ui/Tooltip';
+import { MSG_05, MSG_10, MSG_13, MSG_27, MSG_40 } from '@/lib/pesan';
 
 // Halaman pembanding dengan Figma (prompt 01). Hanya dimuat saat import.meta.env.DEV.
 // Semua kontrol diletakkan di atas Card (surface): border-strong di atas bg hanya 2.93:1.
@@ -286,7 +287,7 @@ export function UiShowcase() {
             <Field label="Nama lengkap" required helper="Sesuai kartu identitas.">
               <Input defaultValue="Nur Aini" />
             </Field>
-            <Field label="Nama lengkap" required error="Nama wajib diisi, 3–60 karakter.">
+            <Field label="Nama lengkap" required error={MSG_10}>
               <Input defaultValue="Nu" />
             </Field>
             <Field label="Nama lengkap" required disabled helper="Sesuai kartu identitas.">
@@ -311,7 +312,7 @@ export function UiShowcase() {
             <Field label="Keluhan" helper="Maksimal 300 karakter.">
               <Textarea placeholder="Contoh: Gigi kiri bawah sakit saat minum dingin." />
             </Field>
-            <Field label="Dokter tujuan" required error="Pilih dokter tujuan.">
+            <Field label="Dokter tujuan" required error={MSG_27}>
               <Select
                 placeholder="Pilih dokter"
                 options={[{ value: 'andi', label: 'drg. Andi' }]}
@@ -549,7 +550,7 @@ export function UiShowcase() {
               <Field label="Username" required helper="Huruf kecil, angka, titik, garis bawah.">
                 <Input />
               </Field>
-              <Field label="Password" required error="Password minimal 6 karakter.">
+              <Field label="Password" required error={MSG_13}>
                 <Input type="password" />
               </Field>
             </div>
@@ -560,8 +561,8 @@ export function UiShowcase() {
           <div className="flex flex-col gap-4">
             <Row label="Tampilan statis">
               <Toast variant="success" message="Akun drg. Sinta berhasil dibuat." />
-              <Toast variant="error" message="Pasien tidak ditemukan." />
-              <Toast variant="info" message="Anda sudah keluar." />
+              <Toast variant="error" message={MSG_40} />
+              <Toast variant="info" message={MSG_05} />
             </Row>
             <Row label="useToast (kanan bawah, maks. 3)">
               <Button
@@ -572,13 +573,13 @@ export function UiShowcase() {
               </Button>
               <Button
                 variant="secondary"
-                onClick={() => toast({ message: 'Pasien tidak ditemukan.', variant: 'error' })}
+                onClick={() => toast({ message: MSG_40, variant: 'error' })}
               >
                 Error
               </Button>
               <Button
                 variant="secondary"
-                onClick={() => toast({ message: 'Anda sudah keluar.', variant: 'info' })}
+                onClick={() => toast({ message: MSG_05, variant: 'info' })}
               >
                 Info
               </Button>
